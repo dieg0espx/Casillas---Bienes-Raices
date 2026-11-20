@@ -11,7 +11,7 @@ export function HeroShowcase() {
 
       <div className="hero-x__layout container">
         <div className="hero-x__content">
-          <p className="hero-x__eyebrow">Casillas Bienes Raíces · Mérida</p>
+          <p className="hero-x__eyebrow">Inicio · Casillas Bienes Raíces · Mérida</p>
           <h1 className="hero-x__title">
             Encuentra tu próximo
             <span> hogar en Yucatán</span>
