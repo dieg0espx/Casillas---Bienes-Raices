@@ -237,8 +237,7 @@ export function HeroChat() {
         aria-expanded={open}
         aria-label={open ? 'Cerrar chat' : 'Hablar con un agente'}
       >
-        {open ? <IconClose size={22} /> : <IconChat size={22} />}
-        {!open ? <span>Hablar con un agente</span> : null}
+        {open ? <IconClose size={24} /> : <IconChat size={26} className="float-chat__bubble-icon" />}
       </button>
     </div>
   )

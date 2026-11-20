@@ -156,14 +156,20 @@ export function IconCalendar({ size = 16, className }: IconProps) {
 }
 
 export function IconChat({ size = 16, className }: IconProps) {
-  return base(
-    size,
-    className,
-    <>
-      <path d="M4 5h16v11H8l-4 3V5Z" />
-      <path d="M8 9h8" />
-      <path d="M8 13h5" />
-    </>,
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      aria-hidden
+    >
+      <path d="M4.5 3.75A2.25 2.25 0 0 1 6.75 1.5h10.5a2.25 2.25 0 0 1 2.25 2.25v9a2.25 2.25 0 0 1-2.25 2.25H9.31l-3.72 2.79c-.7.52-1.69.03-1.69-.82V3.75Z" />
+      <circle cx="8.25" cy="8.25" r="1" fill="#0a0a0a" />
+      <circle cx="12" cy="8.25" r="1" fill="#0a0a0a" />
+      <circle cx="15.75" cy="8.25" r="1" fill="#0a0a0a" />
+    </svg>
   )
 }
 
