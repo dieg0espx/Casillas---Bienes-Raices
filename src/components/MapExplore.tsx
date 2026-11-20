@@ -1,18 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import type { AnnotationCalloutDelegate, Map, MarkerAnnotation } from '@apple/mapkit-loader'
 import type { Listing } from '../data/types'
 import { formatOperation, formatPrice } from '../data/listings'
-import {
-  getMapKitToken,
-  loadMapKit,
-  type MapKitAnnotation,
-  type MapKitMap,
-} from '../lib/mapkit'
+import { getMapKitToken, loadMapKit } from '../lib/mapkit'
 import { ListingCard } from './ListingCard'
 
 interface MapExploreProps {
   listings: Listing[]
 }
+
+type ListingAnnotation = MarkerAnnotation & { data?: Listing }
 
 function priceLabel(listing: Listing): string {
   const n = listing.price
@@ -56,9 +54,9 @@ function buildCallout(listing: Listing) {
 
 export function MapExplore({ listings }: MapExploreProps) {
   const mapRef = useRef<HTMLDivElement>(null)
-  const mapInstance = useRef<MapKitMap | null>(null)
-  const annotationsRef = useRef<Map<string, MapKitAnnotation>>(new Map())
-  const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map())
+  const mapInstance = useRef<Map | null>(null)
+  const annotationsRef = useRef<MapStringAnnotation>(new globalThis.Map())
+  const cardRefs = useRef<globalThis.Map<string, HTMLDivElement>>(new globalThis.Map())
   const [activeId, setActiveId] = useState<string | null>(null)
   const [mapError, setMapError] = useState<string | null>(null)
   const [mapReady, setMapReady] = useState(false)
@@ -66,9 +64,7 @@ export function MapExplore({ listings }: MapExploreProps) {
   useEffect(() => {
     const token = getMapKitToken()
     if (!token) {
-      setMapError(
-        'Agrega VITE_MAPKIT_TOKEN en un archivo .env para activar Apple Maps.',
-      )
+      setMapError('Falta el token de Apple Maps (VITE_MAPKIT_TOKEN).')
       return
     }
     if (!mapRef.current) return
@@ -76,15 +72,15 @@ export function MapExplore({ listings }: MapExploreProps) {
     let cancelled = false
 
     loadMapKit(token)
-      .then((mapkit) => {
+      .then((mk) => {
         if (cancelled || !mapRef.current) return
 
-        const map = new mapkit.Map(mapRef.current, {
+        const map = new mk.Map(mapRef.current, {
           isZoomEnabled: true,
           isScrollEnabled: true,
           isRotationEnabled: false,
           showsMapTypeControl: false,
-          showsCompass: mapkit.FeatureVisibility?.Hidden,
+          showsCompass: mk.FeatureVisibility.Hidden,
         })
 
         mapInstance.current = map
@@ -92,7 +88,9 @@ export function MapExplore({ listings }: MapExploreProps) {
         setMapError(null)
       })
       .catch((err: Error) => {
-        if (!cancelled) setMapError(err.message || 'No se pudo cargar Apple Maps')
+        if (!cancelled) {
+          setMapError(err.message || 'No se pudo cargar Apple Maps')
+        }
       })
 
     return () => {
@@ -105,23 +103,24 @@ export function MapExplore({ listings }: MapExploreProps) {
   }, [])
 
   useEffect(() => {
-    if (!mapReady) return
+    if (!mapReady || !mapInstance.current) return
     const map = mapInstance.current
     const token = getMapKitToken()
-    if (!map || !token) return
+    if (!token) return
 
     let cancelled = false
 
-    loadMapKit(token).then((mapkit) => {
+    loadMapKit(token).then((mk) => {
       if (cancelled || !mapInstance.current) return
 
       const existing = Array.from(annotationsRef.current.values())
       if (existing.length) map.removeAnnotations(existing)
       annotationsRef.current.clear()
 
-      const callout = {
-        calloutElementForAnnotation: (annotation: MapKitAnnotation) => {
-          const listing = annotation.data as Listing
+      const callout: AnnotationCalloutDelegate = {
+        calloutElementForAnnotation: (annotation) => {
+          const listing = (annotation as ListingAnnotation).data
+          if (!listing) return document.createElement('div')
           return buildCallout(listing)
         },
         calloutAnchorOffsetForAnnotation: () => new DOMPoint(0, -8),
@@ -130,14 +129,14 @@ export function MapExplore({ listings }: MapExploreProps) {
       }
 
       const annotations = listings.map((listing) => {
-        const coordinate = new mapkit.Coordinate(listing.lat, listing.lng)
-        const annotation = new mapkit.MarkerAnnotation(coordinate, {
+        const coordinate = new mk.Coordinate(listing.lat, listing.lng)
+        const annotation = new mk.MarkerAnnotation(coordinate, {
           title: priceLabel(listing),
           subtitle: listing.neighborhood,
           color: '#b8922a',
           glyphText: '•',
           callout,
-        })
+        }) as ListingAnnotation
         annotation.data = listing
         annotation.addEventListener('select', () => setActiveId(listing.id))
         annotationsRef.current.set(listing.id, annotation)
@@ -147,7 +146,7 @@ export function MapExplore({ listings }: MapExploreProps) {
       if (annotations.length) {
         map.showItems(annotations, {
           animate: true,
-          padding: new mapkit.Padding(56, 56, 56, 56),
+          padding: new mk.Padding(56, 56, 56, 56),
         })
       }
     })
@@ -208,10 +207,6 @@ export function MapExplore({ listings }: MapExploreProps) {
             <div className="map-explore__fallback">
               <strong>Apple Maps</strong>
               <p>{mapError}</p>
-              <p className="map-explore__fallback-hint">
-                Crea un Maps token en developer.apple.com (incluye localhost) y define
-                VITE_MAPKIT_TOKEN en .env
-              </p>
             </div>
           ) : null}
         </div>
@@ -219,3 +214,5 @@ export function MapExplore({ listings }: MapExploreProps) {
     </section>
   )
 }
+
+type MapStringAnnotation = globalThis.Map<string, ListingAnnotation>
