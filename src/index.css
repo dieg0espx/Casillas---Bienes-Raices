@@ -628,10 +628,11 @@ ul { margin: 0; padding: 0; list-style: none; }
   min-height: 100svh;
   min-height: 100dvh;
   display: grid;
-  align-items: end;
+  place-items: center;
   color: #fff;
   overflow: hidden;
   background: #111;
+  text-align: center;
 }
 
 .hero-x__media {
@@ -646,8 +647,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transform: scale(1.08);
-  transition: opacity 1.1s cubic-bezier(0.2, 0, 0, 1), transform 6s cubic-bezier(0.2, 0, 0, 1);
+  transform: scale(1.04);
 }
 
 .hero-x__slide.is-active {
@@ -659,8 +659,8 @@ ul { margin: 0; padding: 0; list-style: none; }
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(105deg, rgba(8,8,8,0.82) 0%, rgba(8,8,8,0.55) 38%, rgba(8,8,8,0.22) 68%, rgba(8,8,8,0.35) 100%),
-    linear-gradient(180deg, rgba(8,8,8,0.28) 0%, rgba(8,8,8,0.12) 35%, rgba(8,8,8,0.72) 100%);
+    radial-gradient(ellipse at 50% 45%, rgba(8,8,8,0.25) 0%, rgba(8,8,8,0.55) 55%, rgba(8,8,8,0.78) 100%),
+    linear-gradient(180deg, rgba(8,8,8,0.35) 0%, rgba(8,8,8,0.2) 40%, rgba(8,8,8,0.7) 100%);
 }
 
 .hero-x__grain {
@@ -675,7 +675,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hero-x__content {
   position: relative;
   z-index: 2;
-  max-width: 40rem;
+  width: min(100%, 40rem);
   margin-inline: auto;
   text-align: center;
   animation: heroRise 0.9s cubic-bezier(0.2, 0, 0, 1) both;
@@ -688,14 +688,16 @@ ul { margin: 0; padding: 0; list-style: none; }
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-gold-start);
+  text-align: center;
 }
 
 .hero-x__title {
-  margin: 0 0 1rem;
+  margin: 0 auto 1rem;
   font-size: clamp(2.6rem, 7vw, 4.6rem);
   line-height: 0.98;
   letter-spacing: -0.04em;
   font-weight: 600;
+  text-align: center;
 }
 
 .hero-x__title span {
@@ -710,6 +712,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   font-size: clamp(1.05rem, 2vw, 1.25rem);
   line-height: 1.5;
   color: rgba(255,255,255,0.78);
+  text-align: center;
 }
 
 .hero-x__actions {
@@ -717,7 +720,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.75rem;
-  margin-bottom: 1.75rem;
+  margin-bottom: 0;
 }
 
 .hero-x__ghost {
@@ -788,65 +791,9 @@ ul { margin: 0; padding: 0; list-style: none; }
   color: rgba(255,255,255,0.72);
 }
 
-.hero-x__content {
-  max-width: 44rem;
-}
-
-.hero-x__rail {
-  position: absolute;
-  right: max(1rem, calc((100% - 1128px) / 2));
-  bottom: 1.5rem;
-  z-index: 3;
-  display: flex;
-  gap: 0.55rem;
-  max-width: min(100% - 2rem, 420px);
-  overflow-x: auto;
-  padding: 0.25rem;
-}
-
-.hero-x__rail button {
-  flex: 0 0 64px;
-  width: 64px;
-  height: 64px;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  overflow: hidden;
-  cursor: pointer;
-  opacity: 0.65;
-  background: #222;
-  transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-}
-
-.hero-x__rail button.is-active,
-.hero-x__rail button:hover {
-  opacity: 1;
-  border-color: var(--color-gold-start);
-  transform: translateY(-2px);
-}
-
-.hero-x__rail img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 @keyframes heroRise {
   from { opacity: 0; transform: translateY(22px); }
   to { opacity: 1; transform: none; }
-}
-
-@media (max-width: 860px) {
-  .hero-x__content {
-    margin-left: 1.25rem;
-    margin-right: 1.25rem;
-    padding-bottom: 9.5rem;
-  }
-  .hero-x__rail {
-    left: 1rem;
-    right: 1rem;
-    max-width: none;
-  }
 }
 
 
@@ -1162,28 +1109,28 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hero-x__layout {
   position: relative;
   z-index: 2;
+  width: 100%;
   display: grid;
   place-items: center;
-  padding: calc(var(--nav-h) + 3rem) 0 3rem;
+  justify-items: center;
+  padding: calc(var(--nav-h) + 2rem) 1.25rem 3rem;
   text-align: center;
 }
 @media (min-width: 980px) {
   .hero-x__layout {
-    min-height: calc(100svh - 2rem);
+    min-height: calc(100svh - 1rem);
     padding-bottom: 4rem;
   }
 }
 .hero-x__content {
+  width: min(100%, 36rem);
   margin-inline: auto;
-  max-width: 36rem;
   padding: 0;
   text-align: center;
 }
-.hero-x__rail { position: static; margin-top: 1.5rem; max-width: 240px; margin-inline: auto; }
 
 @media (max-width: 979px) {
-  .hero-x { min-height: auto; }
-  .hero-x__layout { padding-bottom: 2rem; }
+  .hero-x { min-height: 100svh; }
 }
 
 /* Floating chat — bottom right */
