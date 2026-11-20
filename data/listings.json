@@ -1,0 +1,949 @@
+{
+  "source": {
+    "profileUrl": "https://www.pincali.com/inmobiliarios/abrilcasillasbienesraicesmid",
+    "scrapedAt": "2026-11-20T21:00:00-06:00",
+    "platform": "Pincali (EasyBroker marketplace)",
+    "notes": [
+      "Profile shows 6 listings total (Página 1 de 1).",
+      "Agent phone, email, personal WhatsApp, and personal social links are not publicly exposed on the profile; contact is gated behind Pincali login ('Enviar mensaje' → contact_requests/new requires auth).",
+      "Share WhatsApp CTA only shares the profile URL (not a personal wa.me number).",
+      "Agent-scoped listing URLs under /inmobiliarios/.../inmueble/... returned 403 in automated browser; public /inmueble/... URLs work."
+    ]
+  },
+  "agent": {
+    "name": "Abril Elizabeth Casillas Espinosa",
+    "company": "CASILLAS BIENES RAICES",
+    "photoUrl": "https://assets.easybroker.com/profile_images/846433/LogoAC__scaled_.png?version=1792863370",
+    "easyBrokerAgentId": "846433",
+    "profileSlug": "abrilcasillasbienesraicesmid",
+    "bio": "Asesora inmobiliaria apasionada por ayudarte a encontrar tu hogar o inversión ideal en Mérida. Te acompaño con profesionalismo, confianza y atención personalizada. Tu patrimonio, en buenas manos.",
+    "phone": null,
+    "email": null,
+    "whatsapp": null,
+    "location": "Mérida, Yucatán",
+    "memberSince": 2025,
+    "socialLinks": {
+      "personal": [],
+      "platformShare": {
+        "whatsappShareProfile": "https://api.whatsapp.com/send?text=Ve+las+propiedades+de+Abril+Elizabeth+Casillas+Espinosa+en+Pincali.+https%3A%2F%2Fwww.pincali.com%2Finmobiliarios%2Fabrilcasillasbienesraicesmid",
+        "twitterShare": "http://twitter.com/share?url=https%3A%2F%2Fwww.pincali.com%2Finmobiliarios%2Fabrilcasillasbienesraicesmid&text=Ve%20las%20propiedades%20de%20Abril%20Elizabeth%20Casillas%20Espinosa%20en%20Pincali.",
+        "facebookShare": "http://www.facebook.com/sharer.php?u=https%3A%2F%2Fwww.pincali.com%2Finmobiliarios%2Fabrilcasillasbienesraicesmid"
+      },
+      "pincaliOfficial": {
+        "facebook": "https://www.facebook.com/pincali.mx",
+        "instagram": "https://www.instagram.com/pincali.mx"
+      }
+    },
+    "specialties": [
+      "Residencial en Mérida y zona norte (Temozón Norte, Cholul, Montes de Amé)",
+      "Conkal / desarrollos privados (Senda Real)",
+      "Venta de departamentos y penthouses",
+      "Renta residencial",
+      "Inversión con renta / entrega inmediata"
+    ],
+    "listingCountOnProfile": 6
+  },
+  "listings": [
+    {
+      "title": "Departamentos en venta en Temozón Norte |ENTRGA INMEDIATA",
+      "price": 3890000,
+      "currency": "MXN",
+      "status": "sale",
+      "location": "Temozón Norte, Mérida, Yucatán",
+      "city": "Mérida",
+      "neighborhood": "Temozón Norte",
+      "postalCode": "97302",
+      "propertyType": "Departamento",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "halfBathrooms": 0,
+      "areaM2": 104,
+      "lotM2": null,
+      "uncoveredAreaM2": 25,
+      "parkingSpaces": 2,
+      "floor": 2,
+      "buildingFloors": 5,
+      "yearBuilt": "A estrenar",
+      "maintenance": "$3,500 MXN",
+      "condition": "Nuevo",
+      "orientation": "Noreste",
+      "disposition": "Exterior",
+      "development": null,
+      "description": "Conoce Anura, un desarrollo de departamentos en Temozón Norte, Mérida, ubicado frente a Las Fincas y a aproximadamente 5 minutos de Plaza La Isla. Una opción para quienes buscan vivir o invertir al norte de Mérida, con departamentos de 1 y 2 recámaras y entrega inmediata. Características del desarrollo: Departamentos de 1 y 2 recámaras; Estacionamiento; Elevador; Más de 10 amenidades; Entrega inmediata. Precio desde $2,390,000 MXN. Agenda tu recorrido para conocer el desarrollo y consultar las opciones disponibles. Te acompaño a encontrar el departamento que mejor se adapte a tus necesidades. Precio y disponibilidad sujetos a cambio.",
+      "amenities": [
+        {
+          "category": "Exterior",
+          "name": "Estacionamiento techado"
+        },
+        {
+          "category": "Exterior",
+          "name": "Facilidad para estacionarse"
+        },
+        {
+          "category": "Exterior",
+          "name": "Roof garden"
+        },
+        {
+          "category": "General",
+          "name": "Accesible para adultos mayores"
+        },
+        {
+          "category": "General",
+          "name": "Accesible para personas con discapacidad"
+        },
+        {
+          "category": "General",
+          "name": "Cocina equipada"
+        },
+        {
+          "category": "General",
+          "name": "Conexión para lavadora"
+        },
+        {
+          "category": "General",
+          "name": "Cuarto de servicio"
+        },
+        {
+          "category": "General",
+          "name": "Elevador"
+        },
+        {
+          "category": "General",
+          "name": "Seguridad 24 horas"
+        },
+        {
+          "category": "Politicas",
+          "name": "Mascotas permitidas"
+        },
+        {
+          "category": "Recreacion",
+          "name": "Alberca"
+        },
+        {
+          "category": "Recreacion",
+          "name": "Gimnasio"
+        }
+      ],
+      "financing": [
+        "Créditos bancarios"
+      ],
+      "financingNote": null,
+      "priceNote": "Card price $3,890,000 MXN; description also mentions prices from $2,390,000 MXN",
+      "imageUrls": [
+        "/properties/EB-XK4042_113088657_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088664_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088645_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088646_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088653_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088652_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088661_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088659_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088658_EB-XK4042.webp"
+      ],
+      "imageCount": 9,
+      "listingUrl": "https://www.pincali.com/inmueble/departamentos-en-venta-en-temozon-norte-entrga-inmediata",
+      "agentListingUrl": "https://www.pincali.com/inmobiliarios/abrilcasillasbienesraicesmid/inmueble/departamentos-en-venta-en-temozon-norte-entrga-inmediata",
+      "easyBrokerId": "EB-XK4042",
+      "easyBrokerPropertyId": "6354042",
+      "ctasOnListingPage": [
+        {
+          "label": "Enviar WhatsApp",
+          "href": "https://www.pincali.com/inmueble/departamento-de-104-m-en-venta-en-anura-temozon-norte-3s6t6#",
+          "behavior": "Opens contact/WhatsApp flow (auth may be required to reveal number)"
+        },
+        {
+          "label": "Llamar",
+          "href": "https://www.pincali.com/inmueble/departamento-de-104-m-en-venta-en-anura-temozon-norte-3s6t6#",
+          "behavior": "Opens call flow (auth may be required to reveal phone)"
+        },
+        {
+          "label": "WhatsApp share",
+          "href": "https://api.whatsapp.com/send?text=Departamentos en venta en Temozón Norte |ENTRGA INMEDIATA%0Ahttps://www.pincali.com/inmueble/departamento-de-104-m-en-venta-en-anura-temozon-norte-3s6t6",
+          "behavior": "Shares listing URL via WhatsApp; not a direct chat to agent number"
+        }
+      ],
+      "photosClaimedOnPage": 9,
+      "canonicalListingUrl": "https://www.pincali.com/inmueble/departamento-de-104-m-en-venta-en-anura-temozon-norte-3s6t6",
+      "images": [
+        "/properties/EB-XK4042_113088657_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088664_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088645_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088646_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088653_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088652_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088661_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088659_EB-XK4042.webp",
+        "/properties/EB-XK4042_113088658_EB-XK4042.webp"
+      ]
+    },
+    {
+      "title": "Departamento en venta en Temozón Norte de 1 recamara",
+      "price": 2690000,
+      "currency": "MXN",
+      "status": "sale",
+      "location": "Temozón Norte, Mérida, Yucatán",
+      "city": "Mérida",
+      "neighborhood": "Temozón Norte",
+      "postalCode": "97302",
+      "propertyType": "Departamento",
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "halfBathrooms": 0,
+      "areaM2": 57,
+      "lotM2": null,
+      "uncoveredAreaM2": 19,
+      "parkingSpaces": 1,
+      "floor": 5,
+      "buildingFloors": 5,
+      "yearBuilt": "A estrenar",
+      "maintenance": "$2,500 MXN",
+      "condition": "Nuevo",
+      "orientation": null,
+      "disposition": "Exterior",
+      "development": null,
+      "description": "En un desarrollo de departamentos en Temozón Norte, Mérida, ubicado frente a Las Fincas y a aproximadamente 5 minutos de Plaza La Isla. Una opción para quienes buscan vivir o invertir al norte de Mérida, con departamentos de 1 y 2 recámaras y entrega inmediata. Características del desarrollo: Departamentos de 1 y 2 recámaras; Estacionamiento techado; Elevador; Más de 10 amenidades; Entrega inmediata. Precio desde $2,690,000 MXN. Agenda tu recorrido para conocer el desarrollo y consultar las opciones disponibles. Te acompaño a encontrar el departamento que mejor se adapte a tus necesidades. Precio y disponibilidad sujetos a cambio.",
+      "amenities": [
+        {
+          "category": "Exterior",
+          "name": "Balcón"
+        },
+        {
+          "category": "Exterior",
+          "name": "Estacionamiento techado"
+        },
+        {
+          "category": "Exterior",
+          "name": "Facilidad para estacionarse"
+        },
+        {
+          "category": "Exterior",
+          "name": "Parrilla"
+        },
+        {
+          "category": "Exterior",
+          "name": "Roof garden"
+        },
+        {
+          "category": "General",
+          "name": "Accesible para adultos mayores"
+        },
+        {
+          "category": "General",
+          "name": "Accesible para personas con discapacidad"
+        },
+        {
+          "category": "General",
+          "name": "Bodega"
+        },
+        {
+          "category": "General",
+          "name": "Clóset"
+        },
+        {
+          "category": "General",
+          "name": "Cocina equipada"
+        },
+        {
+          "category": "General",
+          "name": "Conexión para lavadora"
+        },
+        {
+          "category": "General",
+          "name": "Elevador"
+        },
+        {
+          "category": "General",
+          "name": "Fraccionamiento privado"
+        },
+        {
+          "category": "General",
+          "name": "Portero"
+        },
+        {
+          "category": "General",
+          "name": "Seguridad 24 horas"
+        },
+        {
+          "category": "Politicas",
+          "name": "Mascotas permitidas"
+        },
+        {
+          "category": "Recreacion",
+          "name": "Alberca"
+        },
+        {
+          "category": "Recreacion",
+          "name": "Gimnasio"
+        }
+      ],
+      "financing": [
+        "Créditos bancarios"
+      ],
+      "financingNote": null,
+      "priceNote": null,
+      "imageUrls": [
+        "/properties/EB-XK3338_113041919_EB-XK3338.webp",
+        "/properties/EB-XK3338_113041921_EB-XK3338.webp",
+        "/properties/EB-XK3338_113041918_EB-XK3338.webp",
+        "/properties/EB-XK3338_113041917_EB-XK3338.webp",
+        "/properties/EB-XK3338_113044689_EB-XK3338.webp",
+        "/properties/EB-XK3338_113044690_EB-XK3338.webp",
+        "/properties/EB-XK3338_113045239_EB-XK3338.webp",
+        "/properties/EB-XK3338_113045240_EB-XK3338.webp",
+        "/properties/EB-XK3338_113044688_EB-XK3338.webp",
+        "/properties/EB-XK3338_113044963_EB-XK3338.webp"
+      ],
+      "imageCount": 10,
+      "listingUrl": "https://www.pincali.com/inmueble/departamentos-en-venta-en-temozon-norte-b8ebb018-93eb-4cf1-bb1d-5fe404e68c68",
+      "agentListingUrl": "https://www.pincali.com/inmobiliarios/abrilcasillasbienesraicesmid/inmueble/departamentos-en-venta-en-temozon-norte-b8ebb018-93eb-4cf1-bb1d-5fe404e68c68",
+      "easyBrokerId": "EB-XK3338",
+      "easyBrokerPropertyId": "6353338",
+      "ctasOnListingPage": [
+        {
+          "label": "Enviar WhatsApp",
+          "href": "https://www.pincali.com/inmueble/departamento-de-57-m-en-venta-en-temozon-norte-3s69m#",
+          "behavior": "Opens contact/WhatsApp flow (auth may be required to reveal number)"
+        },
+        {
+          "label": "Llamar",
+          "href": "https://www.pincali.com/inmueble/departamento-de-57-m-en-venta-en-temozon-norte-3s69m#",
+          "behavior": "Opens call flow (auth may be required to reveal phone)"
+        },
+        {
+          "label": "WhatsApp share",
+          "href": "https://api.whatsapp.com/send?text=Departamento en venta en Temozón Norte de 1 recamara%0Ahttps://www.pincali.com/inmueble/departamento-de-57-m-en-venta-en-temozon-norte-3s69m",
+          "behavior": "Shares listing URL via WhatsApp; not a direct chat to agent number"
+        }
+      ],
+      "photosClaimedOnPage": 10,
+      "canonicalListingUrl": "https://www.pincali.com/inmueble/departamento-de-57-m-en-venta-en-temozon-norte-3s69m",
+      "images": [
+        "/properties/EB-XK3338_113041919_EB-XK3338.webp",
+        "/properties/EB-XK3338_113041921_EB-XK3338.webp",
+        "/properties/EB-XK3338_113041918_EB-XK3338.webp",
+        "/properties/EB-XK3338_113041917_EB-XK3338.webp",
+        "/properties/EB-XK3338_113044689_EB-XK3338.webp",
+        "/properties/EB-XK3338_113044690_EB-XK3338.webp",
+        "/properties/EB-XK3338_113045239_EB-XK3338.webp",
+        "/properties/EB-XK3338_113045240_EB-XK3338.webp",
+        "/properties/EB-XK3338_113044688_EB-XK3338.webp",
+        "/properties/EB-XK3338_113044963_EB-XK3338.webp"
+      ]
+    },
+    {
+      "title": "Penthouse en venta en Cholul renta garantizada",
+      "price": 2890000,
+      "currency": "MXN",
+      "status": "sale",
+      "location": "Cholul, Mérida, Yucatán",
+      "city": "Mérida",
+      "neighborhood": "Cholul",
+      "postalCode": "97305",
+      "propertyType": "Departamento",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "halfBathrooms": 1,
+      "areaM2": 90.2,
+      "lotM2": null,
+      "uncoveredAreaM2": null,
+      "parkingSpaces": 2,
+      "floor": 2,
+      "buildingFloors": null,
+      "yearBuilt": "2026",
+      "maintenance": "$800 MXN",
+      "condition": "Nuevo",
+      "orientation": "Norte",
+      "disposition": "Interior",
+      "development": "Palma de Mallorca",
+      "description": "Conoce este penthouse de 3 recámaras en Palma de Mallorca, ubicado en Cholul, Mérida, a 100 metros de la Facultad UADY. Una opción para quienes buscan invertir y ganar rentas de manera inmediata. DISTRIBUCIÓN: 3 recámaras; Recámara principal con baño propio; Dos recámaras secundarias que comparten un baño completo; Medio baño para visitas; Amplia sala, comedor y cocina. Precio: $2,890,000 MXN. Mantenimiento: $800 mensual. Acepta crédito Infonavit. Agenda tu recorrido para conocer sus espacios. Te acompaño a revisar tus opciones y durante el proceso de compra. Precio y disponibilidad sujetos a cambio.",
+      "amenities": [
+        {
+          "category": "General",
+          "name": "Dormitorio principal"
+        },
+        {
+          "category": "General",
+          "name": "Penthouse"
+        },
+        {
+          "category": "General",
+          "name": "Portero"
+        },
+        {
+          "category": "Politicas",
+          "name": "Mascotas permitidas"
+        }
+      ],
+      "financing": [
+        "Créditos bancarios",
+        "INFONAVIT / COFINAVIT",
+        "PEMEX"
+      ],
+      "financingNote": "10% saldo en escritura inmediata",
+      "priceNote": null,
+      "imageUrls": [
+        "/properties/EB-XI7306_112699257_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699246_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699242_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699254_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699255_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699247_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699259_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699249_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699252_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699253_EB-XI7306.webp"
+      ],
+      "imageCount": 10,
+      "listingUrl": "https://www.pincali.com/inmueble/penthouse-en-venta-en-cholul-3-recamaras-y-entrega-inmediata",
+      "agentListingUrl": "https://www.pincali.com/inmobiliarios/abrilcasillasbienesraicesmid/inmueble/penthouse-en-venta-en-cholul-3-recamaras-y-entrega-inmediata",
+      "easyBrokerId": "EB-XI7306",
+      "easyBrokerPropertyId": "6337306",
+      "ctasOnListingPage": [
+        {
+          "label": "Enviar WhatsApp",
+          "href": "https://www.pincali.com/inmueble/penthouse-de-3-recamaras-en-venta-y-renta-en-cholul-3rtwa#",
+          "behavior": "Opens contact/WhatsApp flow (auth may be required to reveal number)"
+        },
+        {
+          "label": "Llamar",
+          "href": "https://www.pincali.com/inmueble/penthouse-de-3-recamaras-en-venta-y-renta-en-cholul-3rtwa#",
+          "behavior": "Opens call flow (auth may be required to reveal phone)"
+        },
+        {
+          "label": "WhatsApp share",
+          "href": "https://api.whatsapp.com/send?text=Penthouse en venta en Cholul renta garantizada%0Ahttps://www.pincali.com/inmueble/penthouse-de-3-recamaras-en-venta-y-renta-en-cholul-3rtwa",
+          "behavior": "Shares listing URL via WhatsApp; not a direct chat to agent number"
+        }
+      ],
+      "photosClaimedOnPage": 10,
+      "canonicalListingUrl": "https://www.pincali.com/inmueble/penthouse-de-3-recamaras-en-venta-y-renta-en-cholul-3rtwa",
+      "images": [
+        "/properties/EB-XI7306_112699257_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699246_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699242_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699254_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699255_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699247_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699259_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699249_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699252_EB-XI7306.webp",
+        "/properties/EB-XI7306_112699253_EB-XI7306.webp"
+      ]
+    },
+    {
+      "title": "Casa en renta en Los Héroes, Mérida, Yucatán | 3 recámaras y cochera techada",
+      "price": 13000,
+      "currency": "MXN",
+      "status": "rent",
+      "location": "148, Los Héroes, Mérida, Yucatán",
+      "city": "Mérida",
+      "neighborhood": "Los Héroes",
+      "postalCode": "97306",
+      "propertyType": "Casa",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "halfBathrooms": 0,
+      "areaM2": 113,
+      "lotM2": 220,
+      "uncoveredAreaM2": null,
+      "parkingSpaces": 2,
+      "floor": null,
+      "buildingFloors": 2,
+      "yearBuilt": "2022",
+      "maintenance": null,
+      "condition": "Excelente",
+      "orientation": "Este",
+      "disposition": "Exterior",
+      "development": null,
+      "description": "Casa familiar ubicada sobre la avenida de la calle 148, en el fraccionamiento Los Héroes, Mérida, Yucatán. Una excelente opción para quienes buscan espacios funcionales, comodidad y servicios cercanos. Características: 3 recámaras con clósets; 2 baños completos; Sala y comedor; Cocina integral con estufa; Cochera techada para 2 vehículos; Patio trasero amplio; Boiler; Ventiladores en recámaras, baños y áreas comunes. Ubicación: sobre avenida calle 148, a dos calles de la UMF No. 61 y cerca de tiendas de conveniencia, farmacias y servicios. Condiciones de renta: Renta mensual $13,000 MXN; Disponibilidad inmediata sujeta a confirmación; No se aceptan mascotas; Agua, electricidad y recolección de basura a cargo del inquilino. Requisitos: Un mes de renta por adelantado; Un mes de depósito con aval o doble depósito; $8,000 MXN por gastos notariales.",
+      "amenities": [
+        {
+          "category": "Exterior",
+          "name": "Cisterna"
+        },
+        {
+          "category": "Exterior",
+          "name": "Estacionamiento techado"
+        },
+        {
+          "category": "Exterior",
+          "name": "Facilidad para estacionarse"
+        },
+        {
+          "category": "Exterior",
+          "name": "Garaje"
+        },
+        {
+          "category": "Exterior",
+          "name": "Patio"
+        },
+        {
+          "category": "Exterior",
+          "name": "Terraza"
+        },
+        {
+          "category": "General",
+          "name": "Aire acondicionado"
+        },
+        {
+          "category": "General",
+          "name": "Clóset"
+        },
+        {
+          "category": "General",
+          "name": "Cocina"
+        },
+        {
+          "category": "General",
+          "name": "Cocina equipada"
+        },
+        {
+          "category": "General",
+          "name": "Conexión para lavadora"
+        },
+        {
+          "category": "General",
+          "name": "Dormitorio principal"
+        },
+        {
+          "category": "General",
+          "name": "Dos plantas"
+        },
+        {
+          "category": "General",
+          "name": "Planta Baja"
+        },
+        {
+          "category": "General",
+          "name": "Recámara en planta baja"
+        },
+        {
+          "category": "Politicas",
+          "name": "No se aceptan mascotas"
+        }
+      ],
+      "financing": [],
+      "financingNote": null,
+      "priceNote": null,
+      "imageUrls": [
+        "/properties/EB-XI7475_112695189_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695177_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695179_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695176_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695178_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695180_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695181_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695182_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695185_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695184_EB-XI7475.webp"
+      ],
+      "imageCount": 10,
+      "listingUrl": "https://www.pincali.com/inmueble/casa-en-renta-en-los-heroes-merida-yucatan-3-recamaras-y-cochera-techada",
+      "agentListingUrl": "https://www.pincali.com/inmobiliarios/abrilcasillasbienesraicesmid/inmueble/casa-en-renta-en-los-heroes-merida-yucatan-3-recamaras-y-cochera-techada",
+      "easyBrokerId": "EB-XI7475",
+      "easyBrokerPropertyId": "6337475",
+      "ctasOnListingPage": [
+        {
+          "label": "Enviar WhatsApp",
+          "href": "https://www.pincali.com/inmueble/casa-con-cochera-techada-en-renta-en-los-heroes-3ru0z#",
+          "behavior": "Opens contact/WhatsApp flow (auth may be required to reveal number)"
+        },
+        {
+          "label": "Llamar",
+          "href": "https://www.pincali.com/inmueble/casa-con-cochera-techada-en-renta-en-los-heroes-3ru0z#",
+          "behavior": "Opens call flow (auth may be required to reveal phone)"
+        },
+        {
+          "label": "WhatsApp share",
+          "href": "https://api.whatsapp.com/send?text=Casa en renta en Los Héroes, Mérida, Yucatán | 3 recámaras y cochera techada%0Ahttps://www.pincali.com/inmueble/casa-con-cochera-techada-en-renta-en-los-heroes-3ru0z",
+          "behavior": "Shares listing URL via WhatsApp; not a direct chat to agent number"
+        }
+      ],
+      "photosClaimedOnPage": 15,
+      "canonicalListingUrl": "https://www.pincali.com/inmueble/casa-con-cochera-techada-en-renta-en-los-heroes-3ru0z",
+      "images": [
+        "/properties/EB-XI7475_112695189_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695177_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695179_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695176_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695178_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695180_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695181_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695182_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695185_EB-XI7475.webp",
+        "/properties/EB-XI7475_112695184_EB-XI7475.webp"
+      ]
+    },
+    {
+      "title": "Casa en venta en Conkal, Senda Real | 2 recámaras y entrega inmediata",
+      "price": 2550000,
+      "currency": "MXN",
+      "status": "sale",
+      "location": "C. 27, Conkal, Conkal, Yucatán",
+      "city": "Conkal",
+      "neighborhood": "Conkal",
+      "postalCode": "97345",
+      "propertyType": "Casa",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "halfBathrooms": 1,
+      "areaM2": 96,
+      "lotM2": 212,
+      "uncoveredAreaM2": null,
+      "parkingSpaces": 2,
+      "floor": null,
+      "buildingFloors": null,
+      "yearBuilt": "A estrenar",
+      "maintenance": "$1,200 MXN",
+      "condition": "Nuevo",
+      "orientation": "Norte",
+      "disposition": null,
+      "development": "Senda Real — Modelo Manzanares",
+      "description": "Conoce el modelo Manzanares en Senda Real, una privada de 25 casas con amenidades ubicada en Conkal, Yucatán. Una opción para quienes buscan una casa con entrega inmediata y una distribución que brinda privacidad: cada una de sus dos recámaras cuenta con baño propio, además de un medio baño para visitas. Características: 2 recámaras, cada una con baño completo; 2.5 baños en total; Dentro de privada con amenidades; Entrega inmediata. Precio desde $2,550,000 MXN. Agenda tu recorrido para conocer sus espacios. Te acompaño durante el proceso de compra para que encuentres el hogar que se adapte a tus necesidades. Precio y disponibilidad sujetos a cambio. Gastos de escrituración y costos del crédito no incluidos.",
+      "amenities": [
+        {
+          "category": "Exterior",
+          "name": "Jardín"
+        },
+        {
+          "category": "General",
+          "name": "Dos plantas"
+        },
+        {
+          "category": "General",
+          "name": "Fraccionamiento privado"
+        },
+        {
+          "category": "General",
+          "name": "Seguridad 24 horas"
+        },
+        {
+          "category": "Politicas",
+          "name": "Mascotas permitidas"
+        },
+        {
+          "category": "Recreacion",
+          "name": "Área de juegos infantiles"
+        }
+      ],
+      "financing": [
+        "Créditos bancarios",
+        "FOVISSSTE",
+        "INFONAVIT / COFINAVIT"
+      ],
+      "financingNote": null,
+      "priceNote": null,
+      "imageUrls": [
+        "/properties/EB-XH8090_112497391_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497350_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497356_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497353_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497357_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497355_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497354_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497351_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497344_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497352_EB-XH8090.webp"
+      ],
+      "imageCount": 10,
+      "listingUrl": "https://www.pincali.com/inmueble/casa-en-venta-en-conkal-senda-real-2-recamaras-y-entrega-inmediata",
+      "agentListingUrl": "https://www.pincali.com/inmobiliarios/abrilcasillasbienesraicesmid/inmueble/casa-en-venta-en-conkal-senda-real-2-recamaras-y-entrega-inmediata",
+      "easyBrokerId": "EB-XH8090",
+      "easyBrokerPropertyId": "6328090",
+      "ctasOnListingPage": [
+        {
+          "label": "Enviar WhatsApp",
+          "href": "https://www.pincali.com/inmueble/casa-de-2-recamaras-en-venta-en-senda-real-3rmsa#",
+          "behavior": "Opens contact/WhatsApp flow (auth may be required to reveal number)"
+        },
+        {
+          "label": "Llamar",
+          "href": "https://www.pincali.com/inmueble/casa-de-2-recamaras-en-venta-en-senda-real-3rmsa#",
+          "behavior": "Opens call flow (auth may be required to reveal phone)"
+        },
+        {
+          "label": "WhatsApp share",
+          "href": "https://api.whatsapp.com/send?text=Casa en venta en Conkal, Senda Real | 2 recámaras y entrega inmediata%0Ahttps://www.pincali.com/inmueble/casa-de-2-recamaras-en-venta-en-senda-real-3rmsa",
+          "behavior": "Shares listing URL via WhatsApp; not a direct chat to agent number"
+        }
+      ],
+      "photosClaimedOnPage": 15,
+      "canonicalListingUrl": "https://www.pincali.com/inmueble/casa-de-2-recamaras-en-venta-en-senda-real-3rmsa",
+      "images": [
+        "/properties/EB-XH8090_112497391_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497350_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497356_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497353_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497357_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497355_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497354_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497351_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497344_EB-XH8090.webp",
+        "/properties/EB-XH8090_112497352_EB-XH8090.webp"
+      ]
+    },
+    {
+      "title": "Departamento equipado en venta en Montes de Amé, Mérida",
+      "price": 3090000,
+      "currency": "MXN",
+      "status": "sale",
+      "location": "38 188, Montes de Ame, Mérida, Yucatán",
+      "city": "Mérida",
+      "neighborhood": "Montes de Ame",
+      "postalCode": "97115",
+      "propertyType": "Departamento",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "halfBathrooms": null,
+      "areaM2": 94.32,
+      "lotM2": null,
+      "uncoveredAreaM2": null,
+      "parkingSpaces": 1,
+      "floor": 1,
+      "buildingFloors": null,
+      "yearBuilt": "2021",
+      "maintenance": "$700 MXN",
+      "condition": "Excelente",
+      "orientation": "Norte",
+      "disposition": "Exterior",
+      "development": null,
+      "description": "Departamento en primer nivel con terraza, techos altos y puertas de piso a techo. Cuenta con dos recámaras y dos baños completos. La recámara principal tiene clóset vestidor, baño propio, aire acondicionado y espacio para cama king size y escritorio. La recámara secundaria cuenta con clóset amplio, aire acondicionado y espacio para cama queen size y escritorio. La sala-comedor también tiene aire acondicionado. La cocina ofrece barra y contrabarra de granito San Gabriel, parrilla eléctrica y carpintería superior e inferior con espacio de almacenamiento. El área de servicio tiene conexiones para centro de lavado y lavavajillas. Incluye un cajón de estacionamiento techado y asignado. Características: 2 recámaras · 2 baños completos · terraza · sala-comedor · cocina · clóset de servicio · estacionamiento techado · se aceptan mascotas. Mantenimiento: $700 MXN mensuales. Servicios: agua JAPAY e internet. Formas de pago: recursos propios, crédito bancario, INFONAVIT y FOVISSSTE.",
+      "amenities": [
+        {
+          "category": "Exterior",
+          "name": "Balcón"
+        },
+        {
+          "category": "Exterior",
+          "name": "Estacionamiento techado"
+        },
+        {
+          "category": "Exterior",
+          "name": "Facilidad para estacionarse"
+        },
+        {
+          "category": "General",
+          "name": "Aire acondicionado"
+        },
+        {
+          "category": "General",
+          "name": "Clóset"
+        },
+        {
+          "category": "General",
+          "name": "Cocina"
+        },
+        {
+          "category": "General",
+          "name": "Cocina equipada"
+        },
+        {
+          "category": "General",
+          "name": "Conexión para lavadora"
+        },
+        {
+          "category": "General",
+          "name": "Dormitorio principal"
+        },
+        {
+          "category": "General",
+          "name": "Vestidor"
+        },
+        {
+          "category": "Politicas",
+          "name": "Mascotas permitidas"
+        },
+        {
+          "category": "Politicas",
+          "name": "Permitido fumar"
+        }
+      ],
+      "financing": [
+        "Créditos bancarios",
+        "FOVISSSTE",
+        "INFONAVIT / COFINAVIT"
+      ],
+      "financingNote": "20,000 de apartado, enganche 10% (negociable). Saldo a escritura.",
+      "priceNote": null,
+      "imageUrls": [
+        "/properties/EB-XI1545_112571334_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571327_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571335_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571330_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571340_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571339_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571332_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571331_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571328_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571326_EB-XI1545.webp"
+      ],
+      "imageCount": 10,
+      "listingUrl": "https://www.pincali.com/inmueble/departamento-equipado-en-venta-en-montes-de-ame-merida-montes-de-ame-merida",
+      "agentListingUrl": "https://www.pincali.com/inmobiliarios/abrilcasillasbienesraicesmid/inmueble/departamento-equipado-en-venta-en-montes-de-ame-merida-montes-de-ame-merida",
+      "easyBrokerId": "EB-XI1545",
+      "easyBrokerPropertyId": "6331545",
+      "ctasOnListingPage": [
+        {
+          "label": "Enviar WhatsApp",
+          "href": "https://www.pincali.com/inmueble/departamento-equipado-en-venta-en-montes-de-ame-3rpg9#",
+          "behavior": "Opens contact/WhatsApp flow (auth may be required to reveal number)"
+        },
+        {
+          "label": "Llamar",
+          "href": "https://www.pincali.com/inmueble/departamento-equipado-en-venta-en-montes-de-ame-3rpg9#",
+          "behavior": "Opens call flow (auth may be required to reveal phone)"
+        },
+        {
+          "label": "WhatsApp share",
+          "href": "https://api.whatsapp.com/send?text=Departamento equipado en venta en Montes de Amé, Mérida%0Ahttps://www.pincali.com/inmueble/departamento-equipado-en-venta-en-montes-de-ame-3rpg9",
+          "behavior": "Shares listing URL via WhatsApp; not a direct chat to agent number"
+        }
+      ],
+      "photosClaimedOnPage": 12,
+      "canonicalListingUrl": "https://www.pincali.com/inmueble/departamento-equipado-en-venta-en-montes-de-ame-3rpg9",
+      "images": [
+        "/properties/EB-XI1545_112571334_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571327_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571335_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571330_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571340_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571339_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571332_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571331_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571328_EB-XI1545.webp",
+        "/properties/EB-XI1545_112571326_EB-XI1545.webp"
+      ]
+    }
+  ],
+  "contactFormsAndCtas": {
+    "profilePrimaryCta": {
+      "label": "Enviar mensaje",
+      "href": "https://www.pincali.com/agents/abrilcasillasbienesraicesmid/contact_requests/new",
+      "requiresAuth": true,
+      "authProvidersShown": [
+        "Facebook",
+        "Google",
+        "Apple",
+        "Email"
+      ]
+    },
+    "profileSecondaryCtas": [
+      {
+        "label": "Compartir",
+        "type": "share_menu"
+      },
+      {
+        "label": "Código QR",
+        "type": "qr"
+      },
+      {
+        "label": "WhatsApp (share profile link)",
+        "href": "https://api.whatsapp.com/send?text=Ve+las+propiedades+de+Abril+Elizabeth+Casillas+Espinosa+en+Pincali.+https%3A%2F%2Fwww.pincali.com%2Finmobiliarios%2Fabrilcasillasbienesraicesmid"
+      }
+    ],
+    "listingPageCtasObserved": [
+      {
+        "label": "Enviar WhatsApp",
+        "pattern": "Primary CTA on listing; hash link triggers in-page contact widget / auth gate"
+      },
+      {
+        "label": "Llamar",
+        "pattern": "Secondary CTA; reveals phone after login or click-to-reveal"
+      },
+      {
+        "label": "WhatsApp (share)",
+        "pattern": "Shares listing title + URL via api.whatsapp.com/send?text=..."
+      },
+      {
+        "label": "Enviar mensaje (profile)",
+        "pattern": "Links to /agents/{slug}/contact_requests/new → login/register required"
+      }
+    ],
+    "propertySearchFilterForm": {
+      "action": "https://www.pincali.com/agents/abrilcasillasbienesraicesmid/properties",
+      "method": "post",
+      "fields": [
+        {
+          "name": "location_search_filter",
+          "type": "text",
+          "placeholder": "Ingresa una colonia o ciudad"
+        },
+        {
+          "name": "search_criteria[location_ids]",
+          "type": "hidden"
+        },
+        {
+          "name": "search_criteria[operation_type]",
+          "type": "hidden",
+          "note": "UI label: Operación (venta/renta)"
+        },
+        {
+          "name": "search_criteria[min_price]",
+          "type": "text",
+          "placeholder": "Mínimo"
+        },
+        {
+          "name": "search_criteria[max_price]",
+          "type": "text",
+          "placeholder": "Máximo"
+        },
+        {
+          "name": "search_criteria[currency_id]",
+          "type": "hidden"
+        },
+        {
+          "name": "search_criteria[property_type_ids][]",
+          "type": "checkbox",
+          "options": [
+            "Casa",
+            "Casa en condominio",
+            "Departamento",
+            "Habitación",
+            "Quinta",
+            "Rancho",
+            "Terreno"
+          ]
+        },
+        {
+          "name": "recs/baños",
+          "type": "ui_filter",
+          "label": "Recs/Baños"
+        },
+        {
+          "name": "Filtros",
+          "type": "ui_filter",
+          "label": "Filtros adicionales"
+        },
+        {
+          "name": "Buscar",
+          "type": "submit"
+        },
+        {
+          "name": "Limpiar",
+          "type": "reset"
+        }
+      ]
+    },
+    "mapTools": [
+      "Buscar en esta área",
+      "Dibujar",
+      "Eliminar trazo",
+      "Lista/Mapa toggle"
+    ],
+    "authGatePattern": "Contact/message flows redirect to login/register modal before revealing agent phone/email/WhatsApp number."
+  },
+  "summary": {
+    "totalListings": 6,
+    "forSale": 5,
+    "forRent": 1,
+    "totalImagesCaptured": 59,
+    "priceRangeSaleMXN": [
+      2550000,
+      3890000
+    ],
+    "rentPriceMXN": [
+      13000
+    ],
+    "noteOnImages": "Some listings advertise more photos (e.g. 15) than are embedded in initial HTML (lazy-loaded gallery). Captured all signed CDN URLs present in page source for each property."
+  }
+}

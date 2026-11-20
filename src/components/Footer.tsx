@@ -1,0 +1,43 @@
+import { Link } from 'react-router-dom'
+import { agent } from '../data/agent'
+
+export function Footer() {
+  return (
+    <footer className="footer">
+      <div className="container footer__grid">
+        <div>
+          <div className="footer__brand">
+            <img src={agent.logo} alt={agent.company} />
+          </div>
+          <p style={{ maxWidth: '28rem', fontSize: '0.95rem' }}>
+            Asesoría inmobiliaria en Mérida, Yucatán. Profesionalismo, confianza y atención
+            personalizada.
+          </p>
+        </div>
+
+        <div>
+          <h4>Explorar</h4>
+          <Link to="/propiedades">Propiedades</Link>
+          <Link to="/nosotros">Nosotros</Link>
+          <Link to="/contacto">Contacto</Link>
+        </div>
+
+        <div>
+          <h4>Contacto</h4>
+          <p style={{ fontSize: '0.95rem', marginBottom: '0.5rem' }}>{agent.address}</p>
+          <a href={`mailto:${agent.email}`}>{agent.email}</a>
+          <a href={agent.pincaliUrl} target="_blank" rel="noreferrer">
+            Perfil en Pincali
+          </a>
+        </div>
+      </div>
+
+      <div className="container footer__bottom">
+        <span>
+          © {new Date().getFullYear()} {agent.company}
+        </span>
+        <span>Contrato PROFECO {agent.profecoContract}</span>
+      </div>
+    </footer>
+  )
+}
