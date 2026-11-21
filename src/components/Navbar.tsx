@@ -4,6 +4,7 @@ import { agent } from '../data/agent'
 import { IconClose, IconMenu } from './Icons'
 
 const links = [
+  { to: '/', label: 'Inicio', end: true },
   { to: '/propiedades', label: 'Propiedades' },
   { to: '/nosotros', label: 'Nosotros' },
   { to: '/contacto', label: 'Contacto' },
@@ -36,6 +37,7 @@ export function Navbar() {
             <NavLink
               key={link.to}
               to={link.to}
+              end={link.end}
               className={({ isActive }) => `nav-float__link${isActive ? ' is-active' : ''}`}
             >
               {link.label}
@@ -64,6 +66,7 @@ export function Navbar() {
             <NavLink
               key={link.to}
               to={link.to}
+              end={link.end}
               className={({ isActive }) => (isActive ? 'is-active' : undefined)}
             >
               {link.label}
