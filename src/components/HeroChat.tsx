@@ -187,7 +187,6 @@ export function HeroChat() {
   }
 
   const currentQ = questions[fieldIndex]
-  const searchingLabel = routingSteps[Math.min(routeStep, routingSteps.length - 1)] ?? routingSteps[0]
 
   return (
     <div className={`float-chat${open ? ' is-open' : ''}`}>
@@ -244,13 +243,8 @@ export function HeroChat() {
               </div>
               <p className="chat-search__status">
                 <span className="chat-search__pulse" />
-                {searchingLabel}
+                Buscando un agente…
               </p>
-              <ul className="float-chat__route-log">
-                {routingSteps.slice(0, routeStep).map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
             </div>
           ) : (
             <>
