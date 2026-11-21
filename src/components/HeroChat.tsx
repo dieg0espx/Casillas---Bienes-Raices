@@ -20,6 +20,8 @@ const AGENT_POOL = [
   { name: 'Gabriel Torres', role: 'Asesor de campo', initials: 'GT' },
 ]
 
+const TYPING_MS = 3000
+
 function pickAgent() {
   return AGENT_POOL[Math.floor(Math.random() * AGENT_POOL.length)] ?? AGENT_POOL[0]
 }
@@ -47,6 +49,19 @@ function buildQuestions(agentName: string, agentRole: string) {
   ]
 }
 
+function TypingBubble({ name }: { name?: string }) {
+  return (
+    <div className="float-chat__bubble float-chat__bubble--bot float-chat__typing" aria-live="polite">
+      {name ? <span className="float-chat__agent-label">{name} está escribiendo…</span> : null}
+      <span className="float-chat__dots" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
+    </div>
+  )
+}
+
 export function HeroChat() {
   const assigned = useMemo(() => pickAgent(), [])
   const questions = useMemo(
@@ -56,13 +71,20 @@ export function HeroChat() {
 
   const routingSteps = useMemo(
     () => [
-      'Buscando un agente disponible…',
-      'Agentes en línea: 3',
-      'Coordinación: asignando especialista a esta consulta',
+      'Buscando agentes disponibles…',
+      'Revisando disponibilidad en Mérida…',
+      '3 agentes en línea ahora',
+      `Conectando con ${assigned.name}…`,
       `${assigned.name} aceptó la conversación`,
     ],
     [assigned.name],
   )
+
+  const previewAgents = useMemo(() => {
+    const others = AGENT_POOL.filter((a) => a.name !== assigned.name)
+    const shuffled = [...others].sort(() => Math.random() - 0.5).slice(0, 4)
+    return [...shuffled, assigned]
+  }, [assigned])
 
   const [open, setOpen] = useState(false)
   const [phase, setPhase] = useState<Phase>('routing')
@@ -72,11 +94,16 @@ export function HeroChat() {
   const [fieldIndex, setFieldIndex] = useState(0)
   const [answers, setAnswers] = useState({ name: '', email: '', phone: '' })
   const [draft, setDraft] = useState('')
+  const [typing, setTyping] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
+  const typingTimer = useRef<number | null>(null)
+  const handedOff = useRef(false)
+
+  const firstName = assigned.name.split(' ')[0]
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages, routeStep, open, phase])
+  }, [messages, routeStep, open, phase, typing])
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -87,20 +114,33 @@ export function HeroChat() {
   }, [])
 
   useEffect(() => {
+    return () => {
+      if (typingTimer.current) window.clearTimeout(typingTimer.current)
+    }
+  }, [])
+
+  function queueAgentMessage(text: string, after?: () => void) {
+    setTyping(true)
+    if (typingTimer.current) window.clearTimeout(typingTimer.current)
+    typingTimer.current = window.setTimeout(() => {
+      setTyping(false)
+      setMessages((m) => [...m, { from: 'agent', text }])
+      after?.()
+    }, TYPING_MS)
+  }
+
+  useEffect(() => {
     if (!open || !started || phase !== 'routing') return
     if (routeStep >= routingSteps.length) {
+      if (handedOff.current) return
+      handedOff.current = true
       const t = window.setTimeout(() => {
         setPhase('chat')
-        setMessages([
-          {
-            from: 'agent',
-            text: questions[0].text,
-          },
-        ])
-      }, 500)
+        queueAgentMessage(questions[0].text)
+      }, 600)
       return () => window.clearTimeout(t)
     }
-    const delay = routeStep === 0 ? 800 : 1200
+    const delay = routeStep === 0 ? 900 : 1100
     const t = window.setTimeout(() => setRouteStep((s) => s + 1), delay)
     return () => window.clearTimeout(t)
   }, [open, started, phase, routeStep, routingSteps, questions])
@@ -112,6 +152,7 @@ export function HeroChat() {
 
   function submitField(e: FormEvent) {
     e.preventDefault()
+    if (typing || phase !== 'chat') return
     const value = draft.trim()
     if (!value) return
 
@@ -119,39 +160,34 @@ export function HeroChat() {
     const nextAnswers = { ...answers, [current.field]: value }
     setAnswers(nextAnswers)
     setDraft('')
-
-    const userMsg: Msg = { from: 'user', text: value }
-    const firstName = assigned.name.split(' ')[0]
+    setMessages((m) => [...m, { from: 'user', text: value }])
 
     if (fieldIndex < questions.length - 1) {
       const next = questions[fieldIndex + 1]
-      setMessages((m) => [...m, userMsg, { from: 'agent', text: next.text }])
       setFieldIndex((i) => i + 1)
+      queueAgentMessage(next.text)
       return
     }
 
-    setMessages((m) => [
-      ...m,
-      userMsg,
-      {
-        from: 'agent',
-        text: `Excelente, ${nextAnswers.name}. Soy ${firstName} y quedo como tu contacto en Casillas. Revisaré tu perfil y te escribo a ${nextAnswers.email} o al ${nextAnswers.phone} con opciones en Mérida. ¡Gracias por confiar en nosotros!`,
+    queueAgentMessage(
+      `Excelente, ${nextAnswers.name}. Soy ${firstName} y quedo como tu contacto en Casillas. Revisaré tu perfil y te escribo a ${nextAnswers.email} o al ${nextAnswers.phone} con opciones en Mérida. ¡Gracias por confiar en nosotros!`,
+      () => {
+        setPhase('done')
+        const subject = encodeURIComponent(
+          `Consulta de ${nextAnswers.name} — atendido por ${assigned.name}`,
+        )
+        const body = encodeURIComponent(
+          `Agente: ${assigned.name} (${assigned.role})\nNombre: ${nextAnswers.name}\nEmail: ${nextAnswers.email}\nTeléfono: ${nextAnswers.phone}\n`,
+        )
+        window.setTimeout(() => {
+          window.location.href = `mailto:${agent.email}?subject=${subject}&body=${body}`
+        }, 700)
       },
-    ])
-    setPhase('done')
-
-    const subject = encodeURIComponent(
-      `Consulta de ${nextAnswers.name} — atendido por ${assigned.name}`,
     )
-    const body = encodeURIComponent(
-      `Agente: ${assigned.name} (${assigned.role})\nNombre: ${nextAnswers.name}\nEmail: ${nextAnswers.email}\nTeléfono: ${nextAnswers.phone}\n`,
-    )
-    window.setTimeout(() => {
-      window.location.href = `mailto:${agent.email}?subject=${subject}&body=${body}`
-    }, 700)
   }
 
   const currentQ = questions[fieldIndex]
+  const searchingLabel = routingSteps[Math.min(routeStep, routingSteps.length - 1)] ?? routingSteps[0]
 
   return (
     <div className={`float-chat${open ? ' is-open' : ''}`}>
@@ -165,10 +201,12 @@ export function HeroChat() {
               <strong>{phase === 'routing' ? 'Casillas Bienes Raíces' : assigned.name}</strong>
               <span>
                 {phase === 'routing'
-                  ? 'Mesa de atención · Mérida'
+                  ? 'Buscando agente · Mérida'
                   : phase === 'done'
                     ? 'Seguimiento confirmado'
-                    : `${assigned.role} · en línea`}
+                    : typing
+                      ? `${firstName} está escribiendo…`
+                      : `${assigned.role} · en línea`}
               </span>
             </div>
             <button
@@ -183,11 +221,31 @@ export function HeroChat() {
 
           {phase === 'routing' ? (
             <div className="float-chat__routing" aria-live="polite">
-              <div className="chat-chart" aria-hidden="true">
-                {Array.from({ length: 7 }).map((_, i) => (
-                  <span key={i} style={{ animationDelay: `${i * 0.12}s` }} />
-                ))}
+              <div className="chat-search" aria-hidden="true">
+                <div className="chat-search__radar">
+                  <span />
+                  <span />
+                  <span />
+                  <strong>
+                    <IconChat size={22} />
+                  </strong>
+                </div>
+                <div className="chat-search__avatars">
+                  {previewAgents.map((a, i) => (
+                    <div
+                      key={a.initials}
+                      className={`chat-search__avatar${i === previewAgents.length - 1 && routeStep >= 3 ? ' is-picked' : ''}${i < routeStep ? ' is-seen' : ''}`}
+                      style={{ animationDelay: `${i * 0.12}s` }}
+                    >
+                      {a.initials}
+                    </div>
+                  ))}
+                </div>
               </div>
+              <p className="chat-search__status">
+                <span className="chat-search__pulse" />
+                {searchingLabel}
+              </p>
               <ul className="float-chat__route-log">
                 {routingSteps.slice(0, routeStep).map((line) => (
                   <li key={line}>{line}</li>
@@ -203,11 +261,12 @@ export function HeroChat() {
                     className={`float-chat__bubble float-chat__bubble--${msg.from === 'agent' ? 'bot' : 'user'}`}
                   >
                     {msg.from === 'agent' ? (
-                      <span className="float-chat__agent-label">{assigned.name.split(' ')[0]}</span>
+                      <span className="float-chat__agent-label">{firstName}</span>
                     ) : null}
                     {msg.text}
                   </div>
                 ))}
+                {typing ? <TypingBubble name={firstName} /> : null}
                 <div ref={endRef} />
               </div>
 
@@ -216,13 +275,14 @@ export function HeroChat() {
                   <input
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
-                    placeholder={currentQ.placeholder}
+                    placeholder={typing ? `${firstName} está escribiendo…` : currentQ.placeholder}
                     type={currentQ.type}
                     autoComplete={currentQ.field === 'name' ? 'name' : currentQ.field}
                     aria-label={currentQ.placeholder}
+                    disabled={typing}
                     required
                   />
-                  <button type="submit" aria-label="Enviar">
+                  <button type="submit" aria-label="Enviar" disabled={typing}>
                     <IconSend size={18} />
                   </button>
                 </form>
