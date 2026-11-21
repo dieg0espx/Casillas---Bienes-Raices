@@ -1761,9 +1761,10 @@ ul { margin: 0; padding: 0; list-style: none; }
   }
   .float-chat.is-open .float-chat__panel {
     position: fixed;
-    inset: 0;
+    left: 0;
+    right: 0;
+    top: 0;
     width: 100%;
-    height: 100%;
     height: 100dvh;
     max-height: 100dvh;
     border-radius: 0;
@@ -1774,6 +1775,8 @@ ul { margin: 0; padding: 0; list-style: none; }
     animation: floatChatModal 0.32s var(--ease) both;
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
+    overflow: hidden;
+    overscroll-behavior: none;
   }
   .float-chat.is-open .float-chat__launcher {
     display: none;
@@ -1783,20 +1786,30 @@ ul { margin: 0; padding: 0; list-style: none; }
     padding: 1rem 1.1rem;
   }
   .float-chat.is-open .float-chat__messages {
-    flex: 1;
+    flex: 1 1 auto;
     height: auto;
     min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
   .float-chat.is-open .float-chat__routing {
-    flex: 1;
+    flex: 1 1 auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    overflow: hidden;
   }
   .float-chat.is-open .float-chat__composer,
   .float-chat.is-open .float-chat__done {
     flex-shrink: 0;
+  }
+  .float-chat.is-open .float-chat__composer {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+  .float-chat.is-open .float-chat__composer input {
+    font-size: 16px; /* prevent iOS zoom-on-focus jump */
   }
   .float-chat.is-open .float-chat__close {
     width: 40px;

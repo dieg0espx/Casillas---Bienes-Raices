@@ -96,13 +96,17 @@ export function HeroChat() {
   const [draft, setDraft] = useState('')
   const [typing, setTyping] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const messagesRef = useRef<HTMLDivElement>(null)
   const typingTimer = useRef<number | null>(null)
   const handedOff = useRef(false)
 
   const firstName = assigned.name.split(' ')[0]
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const scroller = messagesRef.current
+    if (!scroller) return
+    scroller.scrollTop = scroller.scrollHeight
   }, [messages, routeStep, open, phase, typing])
 
   useEffect(() => {
@@ -118,12 +122,60 @@ export function HeroChat() {
   useEffect(() => {
     const mobile = window.matchMedia('(max-width: 767px)')
     if (!mobile.matches || !open) {
+      document.documentElement.style.overflow = ''
       document.body.style.overflow = ''
+      document.body.style.position = ''
+      document.body.style.width = ''
+      document.body.style.top = ''
       return
     }
+
+    const scrollY = window.scrollY
+    document.documentElement.style.overflow = 'hidden'
     document.body.style.overflow = 'hidden'
+    document.body.style.position = 'fixed'
+    document.body.style.width = '100%'
+    document.body.style.top = `-${scrollY}px`
+
     return () => {
+      document.documentElement.style.overflow = ''
       document.body.style.overflow = ''
+      document.body.style.position = ''
+      document.body.style.width = ''
+      document.body.style.top = ''
+      window.scrollTo(0, scrollY)
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    const mobile = window.matchMedia('(max-width: 767px)')
+    const panel = panelRef.current
+    if (!mobile.matches || !panel) return
+
+    const vv = window.visualViewport
+    const sync = () => {
+      const height = vv?.height ?? window.innerHeight
+      const top = vv?.offsetTop ?? 0
+      panel.style.height = `${Math.round(height)}px`
+      panel.style.top = `${Math.round(top)}px`
+      panel.style.bottom = 'auto'
+      panel.style.maxHeight = `${Math.round(height)}px`
+    }
+
+    sync()
+    vv?.addEventListener('resize', sync)
+    vv?.addEventListener('scroll', sync)
+    window.addEventListener('resize', sync)
+
+    return () => {
+      vv?.removeEventListener('resize', sync)
+      vv?.removeEventListener('scroll', sync)
+      window.removeEventListener('resize', sync)
+      panel.style.height = ''
+      panel.style.top = ''
+      panel.style.bottom = ''
+      panel.style.maxHeight = ''
     }
   }, [open])
 
@@ -212,7 +264,13 @@ export function HeroChat() {
             aria-label="Cerrar chat"
             onClick={() => setOpen(false)}
           />
-          <div className="float-chat__panel" role="dialog" aria-modal="true" aria-label="Atención Casillas">
+          <div
+            ref={panelRef}
+            className="float-chat__panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Atención Casillas"
+          >
           <div className="float-chat__head">
             <div className="float-chat__avatar float-chat__avatar--initials" aria-hidden>
               {phase === 'routing' ? <IconChat size={18} /> : assigned.initials}
@@ -269,7 +327,7 @@ export function HeroChat() {
             </div>
           ) : (
             <>
-              <div className="float-chat__messages">
+              <div className="float-chat__messages" ref={messagesRef}>
                 {messages.map((msg, i) => (
                   <div
                     key={`${msg.from}-${i}`}
@@ -295,6 +353,7 @@ export function HeroChat() {
                     autoComplete={currentQ.field === 'name' ? 'name' : currentQ.field}
                     aria-label={currentQ.placeholder}
                     disabled={typing}
+                    enterKeyHint="send"
                     required
                   />
                   <button type="submit" aria-label="Enviar" disabled={typing}>
