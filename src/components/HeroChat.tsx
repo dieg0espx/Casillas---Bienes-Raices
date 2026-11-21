@@ -106,6 +106,8 @@ export function HeroChat() {
   }, [messages, routeStep, open, phase, typing])
 
   useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 767px)')
+    if (mobile.matches) return
     const t = window.setTimeout(() => {
       setOpen(true)
       setStarted(true)

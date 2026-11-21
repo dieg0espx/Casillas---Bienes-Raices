@@ -17,10 +17,15 @@
   --color-gold-end: #a8841f;
   --color-gold: #c9a227;
   --font: 'DM Sans', Circular, -apple-system, system-ui, Roboto, 'Helvetica Neue', sans-serif;
-  --nav-h: 88px;
+  --nav-h: 64px;
   --marketing: 1440px;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --shadow-card: 0 0 0 1px rgba(255,255,255,0.06), 0 10px 28px rgba(0,0,0,0.45);
+}
+@media (min-width: 768px) {
+  :root {
+    --nav-h: 88px;
+  }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -86,11 +91,21 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* Floating dark navigation */
 .nav-float {
   position: fixed;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(100% - 2.5rem, 1128px);
+  top: 0;
+  left: 0;
+  right: 0;
+  transform: none;
+  width: 100%;
   z-index: 100;
+}
+@media (min-width: 768px) {
+  .nav-float {
+    top: 14px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(100% - 2.5rem, 1128px);
+  }
 }
 @media (min-width: 1128px) {
   .nav-float {
@@ -99,17 +114,25 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 
 .nav-float__bar {
-  height: 72px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: 0 0.75rem 0 1.05rem;
-  background: rgba(14,14,14,0.92);
+  background: rgba(14,14,14,0.96);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-radius: 999px;
-  box-shadow: 0 10px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.08);
+  border-radius: 0;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.08);
+}
+@media (min-width: 768px) {
+  .nav-float__bar {
+    height: 72px;
+    border-radius: 999px;
+    background: rgba(14,14,14,0.92);
+    box-shadow: 0 10px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.08);
+  }
 }
 
 .nav-float__brand {
@@ -169,14 +192,23 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 
 .nav-float__mobile {
-  margin-top: 0.55rem;
-  padding: 0.85rem;
+  margin-top: 0;
+  padding: 0.85rem 1rem 1rem;
   background: #121212;
-  border-radius: 22px;
-  border: 1px solid rgba(255,255,255,0.08);
-  box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 16px 32px rgba(0,0,0,0.45);
   display: grid;
   gap: 0.25rem;
+}
+@media (min-width: 768px) {
+  .nav-float__mobile {
+    margin-top: 0.55rem;
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
 }
 
 .nav-float__mobile a {
