@@ -7,6 +7,59 @@ const LINES = [
   'Vive donde la plusvalía\ncrece contigo',
 ]
 
+/** Interior shots from Casillas listings — houses & apartments */
+const COL_A = [
+  '/properties/EB-XK4042_113088652_EB-XK4042.webp',
+  '/properties/EB-XK3338_113044688_EB-XK3338.webp',
+  '/properties/EB-XI7306_112699247_EB-XI7306.webp',
+  '/properties/EB-XI7475_112695180_EB-XI7475.webp',
+  '/properties/EB-XH8090_112497350_EB-XH8090.webp',
+  '/properties/EB-XI1545_112571330_EB-XI1545.webp',
+  '/properties/EB-XK4042_113088657_EB-XK4042.webp',
+  '/properties/EB-XK3338_113044689_EB-XK3338.webp',
+]
+
+const COL_B = [
+  '/properties/EB-XK3338_113041918_EB-XK3338.webp',
+  '/properties/EB-XI7306_112699252_EB-XI7306.webp',
+  '/properties/EB-XI7475_112695182_EB-XI7475.webp',
+  '/properties/EB-XH8090_112497352_EB-XH8090.webp',
+  '/properties/EB-XI1545_112571332_EB-XI1545.webp',
+  '/properties/EB-XK4042_113088658_EB-XK4042.webp',
+  '/properties/EB-XK3338_113045239_EB-XK3338.webp',
+  '/properties/EB-XI7475_112695185_EB-XI7475.webp',
+]
+
+const COL_C = [
+  '/properties/EB-XI7306_112699254_EB-XI7306.webp',
+  '/properties/EB-XH8090_112497354_EB-XH8090.webp',
+  '/properties/EB-XI1545_112571334_EB-XI1545.webp',
+  '/properties/EB-XK4042_113088661_EB-XK4042.webp',
+  '/properties/EB-XI7475_112695177_EB-XI7475.webp',
+  '/properties/EB-XK3338_113044690_EB-XK3338.webp',
+  '/properties/EB-XH8090_112497356_EB-XH8090.webp',
+  '/properties/EB-XI1545_112571339_EB-XI1545.webp',
+]
+
+function Reel({
+  images,
+  direction,
+}: {
+  images: string[]
+  direction: 'up' | 'down'
+}) {
+  const loop = [...images, ...images]
+  return (
+    <div className={`hero-x__reel hero-x__reel--${direction}`}>
+      <div className="hero-x__reel-track">
+        {loop.map((src, i) => (
+          <img key={`${src}-${i}`} src={src} alt="" loading={i < 4 ? 'eager' : 'lazy'} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function HeroShowcase() {
   const [lineIndex, setLineIndex] = useState(0)
   const [display, setDisplay] = useState('')
@@ -57,7 +110,11 @@ export function HeroShowcase() {
   return (
     <section className="hero-x" aria-label="Inicio">
       <div className="hero-x__media" aria-hidden="true">
-        <img src="/hero/villa-dusk.jpg" alt="" className="hero-x__slide is-active" />
+        <div className={`hero-x__scroll${reduceMotion ? ' is-static' : ''}`}>
+          <Reel images={COL_A} direction="up" />
+          <Reel images={COL_B} direction="down" />
+          <Reel images={COL_C} direction="up" />
+        </div>
         <div className="hero-x__veil" />
         <div className="hero-x__grain" />
       </div>

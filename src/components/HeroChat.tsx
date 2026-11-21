@@ -79,6 +79,14 @@ export function HeroChat() {
   }, [messages, routeStep, open, phase])
 
   useEffect(() => {
+    const t = window.setTimeout(() => {
+      setOpen(true)
+      setStarted(true)
+    }, 1200)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  useEffect(() => {
     if (!open || !started || phase !== 'routing') return
     if (routeStep >= routingSteps.length) {
       const t = window.setTimeout(() => {
