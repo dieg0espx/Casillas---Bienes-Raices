@@ -1459,6 +1459,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .float-chat__bubble-icon {
   display: block;
 }
+.float-chat__backdrop {
+  display: none;
+}
 .float-chat__panel {
   width: 100%;
   background: #121212;
@@ -1725,16 +1728,88 @@ ul { margin: 0; padding: 0; list-style: none; }
   opacity: 0.55;
   cursor: not-allowed;
 }
-@media (max-width: 560px) {
+@media (max-width: 767px) {
   .float-chat {
-    right: 0.75rem;
-    bottom: 0.75rem;
-    width: min(calc(100vw - 1.25rem), 100%);
+    right: 0.85rem;
+    bottom: 0.85rem;
+    width: auto;
   }
   .float-chat__launcher {
     width: 56px;
     height: 56px;
   }
+  .float-chat.is-open {
+    inset: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    align-items: stretch;
+    pointer-events: auto;
+    z-index: 200;
+  }
+  .float-chat.is-open .float-chat__backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: rgba(0, 0, 0, 0.72);
+    cursor: pointer;
+    animation: floatChatFade 0.22s var(--ease) both;
+  }
+  .float-chat.is-open .float-chat__panel {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    animation: floatChatModal 0.32s var(--ease) both;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .float-chat.is-open .float-chat__launcher {
+    display: none;
+  }
+  .float-chat.is-open .float-chat__head {
+    flex-shrink: 0;
+    padding: 1rem 1.1rem;
+  }
+  .float-chat.is-open .float-chat__messages {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  .float-chat.is-open .float-chat__routing {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .float-chat.is-open .float-chat__composer,
+  .float-chat.is-open .float-chat__done {
+    flex-shrink: 0;
+  }
+  .float-chat.is-open .float-chat__close {
+    width: 40px;
+    height: 40px;
+  }
+}
+@keyframes floatChatFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes floatChatModal {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* ===== Property detail upgrades ===== */

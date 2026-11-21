@@ -116,6 +116,18 @@ export function HeroChat() {
   }, [])
 
   useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 767px)')
+    if (!mobile.matches || !open) {
+      document.body.style.overflow = ''
+      return
+    }
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [open])
+
+  useEffect(() => {
     return () => {
       if (typingTimer.current) window.clearTimeout(typingTimer.current)
     }
@@ -193,7 +205,14 @@ export function HeroChat() {
   return (
     <div className={`float-chat${open ? ' is-open' : ''}`}>
       {open ? (
-        <div className="float-chat__panel" role="region" aria-label="Atención Casillas">
+        <>
+          <button
+            type="button"
+            className="float-chat__backdrop"
+            aria-label="Cerrar chat"
+            onClick={() => setOpen(false)}
+          />
+          <div className="float-chat__panel" role="dialog" aria-modal="true" aria-label="Atención Casillas">
           <div className="float-chat__head">
             <div className="float-chat__avatar float-chat__avatar--initials" aria-hidden>
               {phase === 'routing' ? <IconChat size={18} /> : assigned.initials}
@@ -292,6 +311,7 @@ export function HeroChat() {
             </>
           )}
         </div>
+        </>
       ) : null}
 
       <button
