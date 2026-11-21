@@ -81,6 +81,7 @@ export function MapExplore({ listings }: MapExploreProps) {
           isRotationEnabled: false,
           showsMapTypeControl: false,
           showsCompass: mk.FeatureVisibility.Hidden,
+          colorScheme: mk.ColorScheme.Dark,
         })
 
         mapInstance.current = map
