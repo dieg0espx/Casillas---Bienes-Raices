@@ -7,64 +7,25 @@ const LINES = [
   'Vive donde la plusvalía\ncrece contigo',
 ]
 
-/** Interior shots from Casillas listings — houses & apartments */
-const COL_A = [
-  '/properties/EB-XK4042_113088652_EB-XK4042.webp',
-  '/properties/EB-XK3338_113044688_EB-XK3338.webp',
-  '/properties/EB-XI7306_112699247_EB-XI7306.webp',
-  '/properties/EB-XI7475_112695180_EB-XI7475.webp',
-  '/properties/EB-XH8090_112497350_EB-XH8090.webp',
-  '/properties/EB-XI1545_112571330_EB-XI1545.webp',
-  '/properties/EB-XK4042_113088657_EB-XK4042.webp',
-  '/properties/EB-XK3338_113044689_EB-XK3338.webp',
+const INTERIORS = [
+  '/hero/interior-01.jpg',
+  '/hero/interior-02.jpg',
+  '/hero/interior-03.jpg',
+  '/hero/interior-04.jpg',
+  '/hero/interior-05.jpg',
+  '/hero/interior-06.jpg',
+  '/hero/interior-07.jpg',
+  '/hero/interior-08.jpg',
 ]
 
-const COL_B = [
-  '/properties/EB-XK3338_113041918_EB-XK3338.webp',
-  '/properties/EB-XI7306_112699252_EB-XI7306.webp',
-  '/properties/EB-XI7475_112695182_EB-XI7475.webp',
-  '/properties/EB-XH8090_112497352_EB-XH8090.webp',
-  '/properties/EB-XI1545_112571332_EB-XI1545.webp',
-  '/properties/EB-XK4042_113088658_EB-XK4042.webp',
-  '/properties/EB-XK3338_113045239_EB-XK3338.webp',
-  '/properties/EB-XI7475_112695185_EB-XI7475.webp',
-]
-
-const COL_C = [
-  '/properties/EB-XI7306_112699254_EB-XI7306.webp',
-  '/properties/EB-XH8090_112497354_EB-XH8090.webp',
-  '/properties/EB-XI1545_112571334_EB-XI1545.webp',
-  '/properties/EB-XK4042_113088661_EB-XK4042.webp',
-  '/properties/EB-XI7475_112695177_EB-XI7475.webp',
-  '/properties/EB-XK3338_113044690_EB-XK3338.webp',
-  '/properties/EB-XH8090_112497356_EB-XH8090.webp',
-  '/properties/EB-XI1545_112571339_EB-XI1545.webp',
-]
-
-function Reel({
-  images,
-  direction,
-}: {
-  images: string[]
-  direction: 'up' | 'down'
-}) {
-  const loop = [...images, ...images]
-  return (
-    <div className={`hero-x__reel hero-x__reel--${direction}`}>
-      <div className="hero-x__reel-track">
-        {loop.map((src, i) => (
-          <img key={`${src}-${i}`} src={src} alt="" loading={i < 4 ? 'eager' : 'lazy'} />
-        ))}
-      </div>
-    </div>
-  )
-}
+const SLIDE_MS = 4500
 
 export function HeroShowcase() {
   const [lineIndex, setLineIndex] = useState(0)
   const [display, setDisplay] = useState('')
   const [deleting, setDeleting] = useState(false)
   const [reduceMotion, setReduceMotion] = useState(false)
+  const [slide, setSlide] = useState(0)
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -73,6 +34,14 @@ export function HeroShowcase() {
     mq.addEventListener('change', onChange)
     return () => mq.removeEventListener('change', onChange)
   }, [])
+
+  useEffect(() => {
+    if (reduceMotion) return
+    const id = window.setInterval(() => {
+      setSlide((i) => (i + 1) % INTERIORS.length)
+    }, SLIDE_MS)
+    return () => window.clearInterval(id)
+  }, [reduceMotion])
 
   useEffect(() => {
     if (reduceMotion) {
@@ -110,11 +79,15 @@ export function HeroShowcase() {
   return (
     <section className="hero-x" aria-label="Inicio">
       <div className="hero-x__media" aria-hidden="true">
-        <div className={`hero-x__scroll${reduceMotion ? ' is-static' : ''}`}>
-          <Reel images={COL_A} direction="up" />
-          <Reel images={COL_B} direction="down" />
-          <Reel images={COL_C} direction="up" />
-        </div>
+        {INTERIORS.map((src, i) => (
+          <img
+            key={src}
+            src={src}
+            alt=""
+            className={`hero-x__slide${i === slide ? ' is-active' : ''}`}
+            loading={i === 0 ? 'eager' : 'lazy'}
+          />
+        ))}
         <div className="hero-x__veil" />
         <div className="hero-x__grain" />
       </div>
