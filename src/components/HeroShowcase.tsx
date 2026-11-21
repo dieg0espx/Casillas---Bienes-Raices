@@ -18,7 +18,7 @@ const INTERIORS = [
   '/hero/interior-08.jpg',
 ]
 
-const SLIDE_MS = 4500
+const SLIDE_MS = 2800
 
 export function HeroShowcase() {
   const [lineIndex, setLineIndex] = useState(0)
@@ -36,12 +36,11 @@ export function HeroShowcase() {
   }, [])
 
   useEffect(() => {
-    if (reduceMotion) return
     const id = window.setInterval(() => {
       setSlide((i) => (i + 1) % INTERIORS.length)
     }, SLIDE_MS)
     return () => window.clearInterval(id)
-  }, [reduceMotion])
+  }, [])
 
   useEffect(() => {
     if (reduceMotion) {
