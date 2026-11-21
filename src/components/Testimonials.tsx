@@ -3,21 +3,26 @@ import { IconStar } from './Icons'
 
 export function Testimonials() {
   return (
-    <div className="testimonials">
-      {testimonials.map((t) => (
-        <article key={t.name} className="testimonial">
-          <div className="testimonial__stars" aria-label={`${t.rating} de 5`}>
-            {Array.from({ length: 5 }).map((_, i) => (
+    <div className="voices">
+      {testimonials.map((t, i) => (
+        <article key={t.name} className={`voice${i === 0 ? ' voice--lead' : ''}`}>
+          <div className="voice__stars" aria-label={`${t.rating} de 5`}>
+            {Array.from({ length: 5 }).map((_, star) => (
               <IconStar
-                key={i}
-                size={16}
-                className={i < t.rating ? 'is-on' : 'is-off'}
+                key={star}
+                size={14}
+                className={star < t.rating ? 'is-on' : 'is-off'}
               />
             ))}
           </div>
-          <p className="testimonial__quote">“{t.quote}”</p>
-          <div className="testimonial__person">
-            <div className="testimonial__avatar" aria-hidden>
+          <p className="voice__quote">
+            <span className="voice__mark" aria-hidden="true">
+              “
+            </span>
+            {t.quote}
+          </p>
+          <div className="voice__person">
+            <div className="voice__avatar" aria-hidden>
               {t.name
                 .split(' ')
                 .map((p) => p[0])
