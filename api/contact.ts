@@ -2,12 +2,15 @@
 //   1. Submits to the HubSpot form (if HUBSPOT_PORTAL_ID + HUBSPOT_FORM_ID are set)
 //   2. Creates/updates the contact by email and puts it in the "Hot Lead" lifecycle stage
 //   3. Adds a note on the contact with the source (form/chat), property and message
+//   4. Posts the lead to a Telegram group (if TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID are set)
 //
 // Env vars (Vercel → Project → Settings → Environment Variables):
 //   HUBSPOT_ACCESS_TOKEN  Private app token (pat-...). Scopes: crm.objects.contacts.read,
 //                         crm.objects.contacts.write
 //   HUBSPOT_PORTAL_ID     Optional. Account ID, for the form submission
 //   HUBSPOT_FORM_ID       Optional. Form GUID, for the form submission
+//   TELEGRAM_BOT_TOKEN    Optional. Bot token from @BotFather
+//   TELEGRAM_CHAT_ID      Optional. Group chat id (negative number)
 
 const API = 'https://api.hubapi.com'
 const STAGE_LABEL = 'hot lead'
@@ -104,6 +107,52 @@ async function submitForm(body: Payload, firstname: string, lastname: string) {
   if (!res.ok) console.error('HubSpot form submission failed', res.status, await res.text())
 }
 
+const escapeHtml = (v: string) =>
+  v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+// contactId is undefined when HubSpot failed, so the lead still reaches the group
+async function notifyTelegram(body: Payload, email: string, contactId?: string) {
+  const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: chatId, HUBSPOT_PORTAL_ID: portalId } =
+    process.env
+  if (!token || !chatId) return
+
+  const phone = body.telefono?.trim()
+  const digits = phone?.replace(/\D/g, '') ?? ''
+  // Local 10-digit numbers are Mexican; prefix the country code for WhatsApp
+  const waNumber = digits.length === 10 ? `52${digits}` : digits
+
+  const lines = [
+    '🔥 <b>Nuevo Hot Lead</b>',
+    contactId ? '' : '⚠️ <i>No se guardó en HubSpot, captúralo manualmente</i>\n',
+    `<b>${escapeHtml(body.nombre?.trim() ?? '')}</b>`,
+    `📧 ${escapeHtml(email)}`,
+    phone ? `📱 ${escapeHtml(phone)}` : '',
+    `📍 ${escapeHtml(body.origen?.trim() || 'Sitio web')}`,
+    body.propiedad?.trim() ? `🏠 ${escapeHtml(body.propiedad.trim())}` : '',
+    body.mensaje?.trim() ? `\n💬 ${escapeHtml(body.mensaje.trim())}` : '',
+  ].filter(Boolean)
+
+  const links = [
+    portalId && contactId
+      ? `<a href="https://app.hubspot.com/contacts/${portalId}/record/0-1/${contactId}">Abrir en HubSpot</a>`
+      : '',
+    waNumber ? `<a href="https://wa.me/${waNumber}">WhatsApp</a>` : '',
+  ].filter(Boolean)
+  if (links.length) lines.push('', links.join(' · '))
+
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: lines.join('\n'),
+      parse_mode: 'HTML',
+      disable_web_page_preview: true,
+    }),
+  })
+  if (!res.ok) throw new Error(`Telegram ${res.status} ${await res.text()}`)
+}
+
 export async function POST(request: Request) {
   if (!process.env.HUBSPOT_ACCESS_TOKEN) {
     return Response.json({ error: 'HubSpot no está configurado' }, { status: 500 })
@@ -170,9 +219,17 @@ export async function POST(request: Request) {
       }),
     })
 
+    // Not fatal: the lead is already saved in HubSpot
+    await notifyTelegram(body, email, contactId).catch((err) =>
+      console.error('Telegram notification failed', err),
+    )
+
     return Response.json({ ok: true })
   } catch (err) {
     console.error(err)
+    await notifyTelegram(body, email).catch((tgErr) =>
+      console.error('Telegram notification failed', tgErr),
+    )
     return Response.json({ error: 'No pudimos enviar tu consulta' }, { status: 502 })
   }
 }
