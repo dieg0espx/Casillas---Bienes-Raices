@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { listings } from '../data/listings'
 import { agent } from '../data/agent'
+import { submitLead } from '../lib/leads'
 
 interface ContactFormProps {
   defaultListingSlug?: string
@@ -28,7 +29,7 @@ export function ContactForm({ defaultListingSlug = '', compact = false }: Contac
     ...initial,
     propiedad: defaultListingSlug,
   })
-  const [sent, setSent] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
 
   const onChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
@@ -37,9 +38,9 @@ export function ContactForm({ defaultListingSlug = '', compact = false }: Contac
     setForm((prev) => ({ ...prev, [name]: value }))
   }
 
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    const listing = listings.find((l) => l.slug === form.propiedad)
+  const listing = listings.find((l) => l.slug === form.propiedad)
+
+  const mailtoHref = () => {
     const subject = encodeURIComponent(
       listing
         ? `Consulta: ${listing.title}`
@@ -50,16 +51,29 @@ export function ContactForm({ defaultListingSlug = '', compact = false }: Contac
         listing?.title ?? 'General'
       }\n\n${form.mensaje}`,
     )
-
-    setSent(true)
-    window.location.href = `mailto:${agent.email}?subject=${subject}&body=${body}`
+    return `mailto:${agent.email}?subject=${subject}&body=${body}`
   }
 
-  if (sent) {
+  const onSubmit = async (e: FormEvent) => {
+    e.preventDefault()
+    setStatus('sending')
+    try {
+      await submitLead({
+        ...form,
+        propiedad: listing?.title ?? '',
+        origen: listing ? `Formulario de propiedad: ${listing.title}` : 'Formulario de contacto',
+      })
+      setStatus('sent')
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  if (status === 'sent') {
     return (
       <div className="form__success" role="status">
-        Gracias, {form.nombre || 'por tu mensaje'}. Se abrirá tu correo para enviar la consulta a{' '}
-        {agent.email}. También puedes escribirnos desde el perfil en Pincali.
+        Gracias, {form.nombre || 'por tu mensaje'}. Recibimos tu consulta y te contactaremos muy
+        pronto.
       </div>
     )
   }
@@ -126,11 +140,17 @@ export function ContactForm({ defaultListingSlug = '', compact = false }: Contac
           placeholder="Cuéntanos qué buscas o cuándo te gustaría agendar una visita."
         />
       </label>
-      <button type="submit" className="btn btn--gold btn--full">
-        Enviar consulta
+      <button type="submit" className="btn btn--gold btn--full" disabled={status === 'sending'}>
+        {status === 'sending' ? 'Enviando…' : 'Enviar consulta'}
       </button>
+      {status === 'error' ? (
+        <p className="form__hint" role="alert">
+          No pudimos enviar tu consulta. Intenta de nuevo o{' '}
+          <a href={mailtoHref()}>escríbenos por correo</a>.
+        </p>
+      ) : null}
       <p className="form__hint">
-        Al enviar se abrirá tu cliente de correo. También puedes contactarnos vía{' '}
+        También puedes contactarnos vía{' '}
         <a href={agent.pincaliUrl} target="_blank" rel="noreferrer">
           Pincali
         </a>

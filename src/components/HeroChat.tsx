@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { agent } from '../data/agent'
+import { submitLead } from '../lib/leads'
 import { IconChat, IconClose, IconSend } from './Icons'
 
 type Msg = { from: 'agent' | 'user'; text: string }
@@ -235,19 +236,27 @@ export function HeroChat() {
       return
     }
 
+    const sent = submitLead({
+      nombre: nextAnswers.name,
+      email: nextAnswers.email,
+      telefono: nextAnswers.phone,
+      origen: `Chat del sitio (atendido por ${assigned.name})`,
+    })
+
     queueAgentMessage(
       `Excelente, ${nextAnswers.name}. Soy ${firstName} y quedo como tu contacto en Casillas. Revisaré tu perfil y te escribo a ${nextAnswers.email} o al ${nextAnswers.phone} con opciones en Mérida. ¡Gracias por confiar en nosotros!`,
       () => {
         setPhase('done')
-        const subject = encodeURIComponent(
-          `Consulta de ${nextAnswers.name} — atendido por ${assigned.name}`,
-        )
-        const body = encodeURIComponent(
-          `Agente: ${assigned.name} (${assigned.role})\nNombre: ${nextAnswers.name}\nEmail: ${nextAnswers.email}\nTeléfono: ${nextAnswers.phone}\n`,
-        )
-        window.setTimeout(() => {
+        // If HubSpot didn't take it, fall back to handing the details off by email
+        sent.catch(() => {
+          const subject = encodeURIComponent(
+            `Consulta de ${nextAnswers.name} — atendido por ${assigned.name}`,
+          )
+          const body = encodeURIComponent(
+            `Agente: ${assigned.name} (${assigned.role})\nNombre: ${nextAnswers.name}\nEmail: ${nextAnswers.email}\nTeléfono: ${nextAnswers.phone}\n`,
+          )
           window.location.href = `mailto:${agent.email}?subject=${subject}&body=${body}`
-        }, 700)
+        })
       },
     )
   }
