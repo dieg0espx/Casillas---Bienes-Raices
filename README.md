@@ -34,4 +34,4 @@ npm run preview
 - Perfil: `src/data/agent.ts`
 - Fuente scrapada: `data/listings.json`
 
-El correo del formulario es `contacto@casillasbienesraices.com`. El teléfono / WhatsApp no aparecen públicos en Pincali; cuando los tengas, agrégalos en `src/data/agent.ts` y en el footer/contacto.
+El correo del formulario es `contacto@casillasbienesraices.com`. Los teléfonos / WhatsApp de Abril y Guillermo están en `src/data/agent.ts` (`team`) y se muestran en contacto, footer y la landing de Montes de Amé.

@@ -5,9 +5,23 @@ export function Nosotros() {
   return (
     <>
       <header className="page-header">
-        <div className="container">
-          <h1>Conoce a Abril</h1>
-          <p>{agent.bio}</p>
+        <div className="container about-hero">
+          <div>
+            <h1>Conoce a Abril y Guillermo</h1>
+            <div className="about-bios">
+              {agent.team.map((member) => (
+                <div key={member.name}>
+                  <h2>{member.name}</h2>
+                  <p>{member.bio}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <img
+            src={agent.teamPhoto}
+            alt="Abril y Guillermo, equipo de Casillas Bienes Raíces"
+            className="about-hero__photo"
+          />
         </div>
       </header>
 

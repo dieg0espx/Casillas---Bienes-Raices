@@ -139,8 +139,12 @@ export function Home() {
                 Hablar con un agente
               </Link>
             </div>
-            <div className="trust-panel__brand">
-              <img src={agent.logo} alt={agent.company} />
+            <div className="trust-panel__team">
+              <img
+                src={agent.teamPhoto}
+                alt="Abril y Guillermo, equipo de Casillas Bienes Raíces"
+                loading="lazy"
+              />
             </div>
           </div>
         </div>

@@ -15,9 +15,11 @@ import {
   IconKey,
   IconMapPin,
   IconParking,
+  IconPhone,
   IconShield,
 } from '../components/Icons'
-import { formatPrice, getListingBySlug } from '../data/listings'
+import { whatsappHref } from '../data/agent'
+import { agent, formatPrice, getListingBySlug } from '../data/listings'
 
 const SLUG = 'departamento-equipado-montes-de-ame'
 const media = '/montes-de-ame'
@@ -265,6 +267,12 @@ export function MontesDeAme() {
       <section className="section lp-cta" id="agendar">
         <div className="container lp-cta__grid">
           <div>
+            <img
+              src={agent.teamPhoto}
+              alt="Abril y Guillermo, equipo de Casillas Bienes Raíces"
+              className="lp-cta__team"
+              loading="lazy"
+            />
             <p className="eyebrow">Agenda tu visita</p>
             <h2 className="t-heading">Conócelo en persona</h2>
             <p className="t-support">
@@ -273,7 +281,7 @@ export function MontesDeAme() {
             </p>
             <ul className="lp-promise">
               <li>
-                <IconHome size={18} /> Recorrido sin compromiso con Abril
+                <IconHome size={18} /> Recorrido sin compromiso con Abril y Guillermo
               </li>
               <li>
                 <IconFile size={18} /> Te enviamos la ficha completa y documentación
@@ -286,6 +294,25 @@ export function MontesDeAme() {
                 <Link to={`/propiedades/${SLUG}`}>Ver ficha en el sitio</Link>
               </li>
             </ul>
+            <div className="lp-whatsapp">
+              <p>¿Prefieres escribirnos directo?</p>
+              <div className="cta-row">
+                {agent.team.map((member) => (
+                  <a
+                    key={member.phone}
+                    href={whatsappHref(
+                      member,
+                      `Hola ${member.name}, me interesa el departamento en Montes de Amé.`,
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn--ghost"
+                  >
+                    <IconPhone size={18} /> WhatsApp {member.name}
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
           <div className="lp-cta__form">
             <div className="lp-cta__price">

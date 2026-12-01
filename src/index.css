@@ -2090,3 +2090,30 @@ a.contact-cards__item:hover { background: #1b1b1b; }
 .lp-bar span { color: var(--color-muted); font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lp-bar .btn { height: 42px; padding: 10px 20px; flex-shrink: 0; }
 @media (min-width: 768px) { .lp-bar { display: none; } }
+
+/* ===== Team photo ===== */
+.about-hero { display: grid; gap: 2rem; align-items: center; }
+@media (min-width: 860px) { .about-hero { grid-template-columns: 1fr 1fr; gap: 3.5rem; } }
+.about-hero__photo {
+  width: 100%; aspect-ratio: 895 / 703; object-fit: cover;
+  border-radius: 24px; border: 1px solid rgba(201,162,39,0.25);
+}
+.trust-panel__team {
+  border-radius: 20px; overflow: hidden; background: #000;
+  border: 1px solid rgba(201,162,39,0.25);
+}
+.trust-panel__team img { width: 100%; height: 100%; aspect-ratio: 895 / 703; object-fit: cover; }
+.lp-cta__team {
+  width: 100%; max-width: 440px; aspect-ratio: 895 / 703; object-fit: cover;
+  border-radius: 20px; margin-bottom: 1.75rem;
+  border: 1px solid rgba(201,162,39,0.25);
+}
+.lp-whatsapp { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--color-rule); }
+.lp-whatsapp p { color: var(--color-muted); margin-bottom: 0.85rem; }
+.lp-whatsapp svg { color: var(--color-gold-start); }
+.about-bios { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
+.about-bios h2 {
+  font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--color-gold-start); margin-bottom: 0.35rem;
+}
+.page-header .about-bios p { font-size: 1rem; }

@@ -6,11 +6,25 @@ import {
   IconClock,
   IconMail,
   IconMapPin,
+  IconPhone,
   IconShield,
 } from '../components/Icons'
-import { agent } from '../data/agent'
+import { agent, formatPhone, whatsappHref } from '../data/agent'
 
-const channels = [
+interface Channel {
+  icon: typeof IconMail
+  title: string
+  body: string
+  href?: string
+}
+
+const channels: Channel[] = [
+  ...agent.team.map((member) => ({
+    icon: IconPhone,
+    title: `WhatsApp · ${member.name}`,
+    body: formatPhone(member),
+    href: whatsappHref(member),
+  })),
   {
     icon: IconMail,
     title: 'Correo',

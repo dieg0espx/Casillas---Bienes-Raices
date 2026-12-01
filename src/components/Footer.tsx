@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { agent } from '../data/agent'
+import { agent, formatPhone, telHref } from '../data/agent'
 
 export function Footer() {
   return (
@@ -25,6 +25,11 @@ export function Footer() {
         <div>
           <h4>Contacto</h4>
           <p style={{ fontSize: '0.95rem', marginBottom: '0.5rem' }}>{agent.address}</p>
+          {agent.team.map((member) => (
+            <a key={member.phone} href={telHref(member)}>
+              {member.name} · {formatPhone(member)}
+            </a>
+          ))}
           <a href={`mailto:${agent.email}`}>{agent.email}</a>
           <a href={agent.pincaliUrl} target="_blank" rel="noreferrer">
             Perfil en Pincali

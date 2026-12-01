@@ -28,6 +28,13 @@ export interface Listing {
   halfBathrooms?: number
 }
 
+export interface TeamMember {
+  name: string
+  /** 10-digit Mexican number, digits only */
+  phone: string
+  bio: string
+}
+
 export interface Agent {
   name: string
   company: string
@@ -36,7 +43,9 @@ export interface Agent {
   address: string
   memberSince: number
   logo: string
+  teamPhoto: string
   pincaliUrl: string
   profecoContract: string
   email: string
+  team: TeamMember[]
 }
