@@ -21,7 +21,11 @@ export const agent: Agent = {
     {
       name: 'Guillermo',
       phone: '9993688880',
-      bio: 'Hola, soy Guillermo. Acompaño a personas y familias a encontrar un hogar que se ajuste a sus necesidades, y a propietarios a vender o rentar su inmueble con confianza. Me caracterizo por ofrecer atención cercana, asesoría clara y acompañamiento en cada etapa del proceso.',
+      bio:
+        'Hola, soy Guillermo.\n' +
+        'Acompaño a personas, familias e inversionistas en la compra, venta y renta de propiedades. También ofrezco asesoría para invertir en inmuebles comerciales, ayudándote a evaluar opciones según tus objetivos y necesidades.\n' +
+        'Me caracterizo por brindar atención cercana, información clara y acompañamiento durante cada etapa del proceso.\n' +
+        '¿Buscas tu próximo hogar o una oportunidad de inversión? Estoy aquí para ayudarte.',
     },
   ],
 }

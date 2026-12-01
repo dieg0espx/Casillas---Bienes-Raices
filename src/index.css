@@ -2116,4 +2116,4 @@ a.contact-cards__item:hover { background: #1b1b1b; }
   font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--color-gold-start); margin-bottom: 0.35rem;
 }
-.page-header .about-bios p { font-size: 1rem; }
+.page-header .about-bios p { font-size: 1rem; white-space: pre-line; }
