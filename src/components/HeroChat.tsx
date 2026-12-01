@@ -63,7 +63,7 @@ function TypingBubble({ name }: { name?: string }) {
   )
 }
 
-export function HeroChat() {
+export function HeroChat({ hideOnMobile = false }: { hideOnMobile?: boolean }) {
   const assigned = useMemo(() => pickAgent(), [])
   const questions = useMemo(
     () => buildQuestions(assigned.name, assigned.role),
@@ -264,7 +264,7 @@ export function HeroChat() {
   const currentQ = questions[fieldIndex]
 
   return (
-    <div className={`float-chat${open ? ' is-open' : ''}`}>
+    <div className={`float-chat${open ? ' is-open' : ''}${hideOnMobile ? ' float-chat--hide-mobile' : ''}`}>
       {open ? (
         <>
           <button
