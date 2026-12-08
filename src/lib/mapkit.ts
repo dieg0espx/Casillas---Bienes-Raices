@@ -2,8 +2,14 @@ import { load, type MapKit } from '@apple/mapkit-loader'
 
 let loading: Promise<MapKit> | null = null
 
+const TOKEN_BY_HOST: Record<string, string | undefined> = {
+  'agcasillasbienesraices.com': import.meta.env.VITE_MAPKIT_TOKEN,
+  'www.agcasillasbienesraices.com': import.meta.env.VITE_MAPKIT_TOKEN_WWW,
+}
+
 export function getMapKitToken(): string {
-  return (import.meta.env.VITE_MAPKIT_TOKEN as string | undefined)?.trim() || ''
+  const host = typeof window === 'undefined' ? '' : window.location.hostname
+  return (TOKEN_BY_HOST[host] ?? '').trim()
 }
 
 export async function loadMapKit(token: string): Promise<MapKit> {
