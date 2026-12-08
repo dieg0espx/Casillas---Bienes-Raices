@@ -177,7 +177,7 @@ export function MontesDeAme() {
           </FadeIn>
           <FadeIn className="lp-tour__video" delay={120}>
             <video
-              src={`${media}/recorrido.mp4`}
+              src={`${media}/lumea.mp4`}
               poster={`${media}/recorrido-poster.jpg`}
               controls
               playsInline
