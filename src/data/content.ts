@@ -1,3 +1,5 @@
+import { CDN } from '../lib/media'
+
 export const testimonials = [
   {
     name: 'Mariana R.',
@@ -26,22 +28,22 @@ export const zones = [
   {
     name: 'Temozón Norte',
     blurb: 'Plusvalía, amenidades y cercanía a plazas.',
-    image: '/hero/villa-day.jpg',
+    image: `${CDN}/hero/villa-day.jpg`,
   },
   {
     name: 'Cholul',
     blurb: 'Vida residencial con excelente conectividad.',
-    image: '/hero/villa-dusk.jpg',
+    image: `${CDN}/hero/villa-dusk.jpg`,
   },
   {
     name: 'Montes de Amé',
     blurb: 'Departamentos equipados en zona consolidada.',
-    image: '/hero/villa-pool.jpg',
+    image: `${CDN}/hero/villa-pool.jpg`,
   },
   {
     name: 'Conkal',
     blurb: 'Privadas nuevas con entrega inmediata.',
-    image: '/hero/villa-day.jpg',
+    image: `${CDN}/hero/villa-day.jpg`,
   },
 ]
 

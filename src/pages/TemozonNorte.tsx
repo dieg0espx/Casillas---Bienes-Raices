@@ -20,9 +20,11 @@ import {
 } from '../components/Icons'
 import { whatsappHref } from '../data/agent'
 import { agent, getListingBySlug } from '../data/listings'
+import { CDN } from '../lib/media'
 
 const SLUG = 'departamento-temozon-norte-1-recamara'
-const media = '/properties'
+const media = `${CDN}/properties`
+const tour = `${CDN}/temozon-norte`
 const BEDROOMS = 2
 const BATHROOMS = 2
 const AREA = 104
@@ -128,8 +130,8 @@ export function TemozonNorte() {
               <a href="#agendar" className="btn btn--gold">
                 <IconCalendar size={18} /> Agendar visita
               </a>
-              <a href="#galeria" className="btn btn--ghost lp-hero__ghost">
-                Ver fotos
+              <a href="#recorrido" className="btn btn--ghost lp-hero__ghost">
+                Ver recorrido en video
               </a>
             </div>
           </div>
@@ -165,14 +167,14 @@ export function TemozonNorte() {
         </div>
       </section>
 
-      <section className="section lp-tour" id="departamento">
+      <section className="section lp-tour" id="recorrido">
         <div className="container lp-tour__grid">
           <FadeIn className="lp-tour__copy">
-            <p className="eyebrow">El departamento</p>
-            <h2 className="t-heading">Listo para vivir o invertir</h2>
+            <p className="eyebrow">Recorrido</p>
+            <h2 className="t-heading">Recórrelo antes de visitarlo</h2>
             <p className="t-support">
-              Departamento en Temozón Norte, frente a Las Fincas y a unos minutos de Plaza La Isla.
-              Entrega inmediata, para vivir o invertir.
+              Fachada de Anura, patio, recámara, cocina con sala, roof garden y gimnasio, en Temozón
+              Norte.
             </p>
             <ul className="lp-checks">
               {included.map((item) => (
@@ -182,11 +184,16 @@ export function TemozonNorte() {
               ))}
             </ul>
           </FadeIn>
-          <FadeIn className="lp-tour__photo" delay={120}>
-            <img
-              src={`${media}/EB-XK3338_113041918_EB-XK3338.webp`}
-              alt="Recámara con balcón del departamento en Temozón Norte"
-            />
+          <FadeIn className="lp-tour__video" delay={120}>
+            <video
+              src={`${tour}/anura.mp4`}
+              poster={`${tour}/recorrido-poster.jpg`}
+              controls
+              playsInline
+              preload="metadata"
+            >
+              Tu navegador no puede reproducir este video.
+            </video>
           </FadeIn>
         </div>
       </section>

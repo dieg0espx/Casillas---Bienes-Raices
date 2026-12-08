@@ -20,9 +20,10 @@ import {
 } from '../components/Icons'
 import { whatsappHref } from '../data/agent'
 import { agent, formatPrice, getListingBySlug } from '../data/listings'
+import { CDN } from '../lib/media'
 
 const SLUG = 'departamento-equipado-montes-de-ame'
-const media = '/montes-de-ame'
+const media = `${CDN}/montes-de-ame`
 
 const photos = [
   'sala-cocina',

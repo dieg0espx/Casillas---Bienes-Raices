@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CDN } from '../lib/media'
 
 const LINES = [
   'Encuentra tu próximo\nhogar en Yucatán',
@@ -8,14 +9,14 @@ const LINES = [
 ]
 
 const INTERIORS = [
-  '/hero/interior-01.jpg',
-  '/hero/interior-02.jpg',
-  '/hero/interior-03.jpg',
-  '/hero/interior-04.jpg',
-  '/hero/interior-05.jpg',
-  '/hero/interior-06.jpg',
-  '/hero/interior-07.jpg',
-  '/hero/interior-08.jpg',
+  `${CDN}/hero/interior-01.jpg`,
+  `${CDN}/hero/interior-02.jpg`,
+  `${CDN}/hero/interior-03.jpg`,
+  `${CDN}/hero/interior-04.jpg`,
+  `${CDN}/hero/interior-05.jpg`,
+  `${CDN}/hero/interior-06.jpg`,
+  `${CDN}/hero/interior-07.jpg`,
+  `${CDN}/hero/interior-08.jpg`,
 ]
 
 const SLIDE_MS = 2800

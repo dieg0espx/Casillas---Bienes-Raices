@@ -1,4 +1,5 @@
 import type { Agent, TeamMember } from './types'
+import { CDN } from '../lib/media'
 
 export const agent: Agent = {
   name: 'Abril Elizabeth Casillas Espinosa',
@@ -7,8 +8,8 @@ export const agent: Agent = {
   location: 'Mérida, Yucatán',
   address: 'Calle 20 K #208, La Florida, C.P. 97138, Mérida, Yucatán',
   memberSince: 2025,
-  logo: '/logo-casillas.png',
-  teamPhoto: '/equipo-abril-guillermo.webp',
+  logo: `${CDN}/logo-casillas.png`,
+  teamPhoto: `${CDN}/equipo-abril-guillermo.webp`,
   pincaliUrl: 'https://www.pincali.com/inmobiliarios/abrilcasillasbienesraicesmid',
   profecoContract: '3764-2025',
   email: 'contacto@casillasbienesraices.com',

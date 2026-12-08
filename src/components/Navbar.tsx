@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { agent } from '../data/agent'
 import { IconClose, IconMenu } from './Icons'
+import { CDN } from '../lib/media'
 
 const links = [
   { to: '/', label: 'Inicio', end: true },
@@ -29,7 +30,7 @@ export function Navbar() {
     <header className={`nav-float${open ? ' is-open' : ''}`}>
       <div className="nav-float__bar">
         <Link to="/" className="nav-float__brand" aria-label={agent.company}>
-          <img src="/logo-nav.png" alt="Casillas Bienes Raíces" className="nav-float__logo" />
+          <img src={`${CDN}/logo-nav.png`} alt="Casillas Bienes Raíces" className="nav-float__logo" />
         </Link>
 
         <nav className="nav-float__links" aria-label="Principal">
