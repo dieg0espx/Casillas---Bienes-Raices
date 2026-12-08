@@ -18,7 +18,11 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
-      <HeroChat hideOnMobile={location.pathname === '/montes-de-ame'} />
+      <HeroChat
+        hideOnMobile={
+          location.pathname === '/montes-de-ame' || location.pathname === '/temozon-norte'
+        }
+      />
     </>
   )
 }

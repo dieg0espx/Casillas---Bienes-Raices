@@ -2014,6 +2014,11 @@ a.contact-cards__item:hover { background: #1b1b1b; }
   width: 100%; aspect-ratio: 9 / 16; object-fit: cover; display: block;
   border-radius: 24px; background: #000; box-shadow: var(--shadow-card);
 }
+.lp-tour__photo { justify-self: center; width: min(100%, 520px); }
+.lp-tour__photo img {
+  width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block;
+  border-radius: 24px; box-shadow: var(--shadow-card);
+}
 .lp-checks { display: grid; gap: 0.65rem; }
 .lp-checks li { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.98rem; }
 .lp-checks svg { color: var(--color-gold-end); flex-shrink: 0; margin-top: 0.15rem; }
@@ -2077,7 +2082,7 @@ a.contact-cards__item:hover { background: #1b1b1b; }
 .lp-cta__price span { color: var(--color-muted); font-size: 0.9rem; }
 .lp-cta__price strong { font-size: 1.35rem; color: var(--color-gold-start); letter-spacing: -0.02em; }
 
-#recorrido { scroll-margin-top: var(--nav-h); }
+#recorrido, #galeria, #departamento { scroll-margin-top: var(--nav-h); }
 
 /* Mobile price bar; leaves room for the chat launcher on the right */
 .lp-bar {
