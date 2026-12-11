@@ -1,24 +1,27 @@
-// Vercel Function: Meta Lead Ads webhook → Telegram.
+// Vercel Function: Meta Lead Ads webhook → HubSpot + Telegram.
 // Meta calls this URL every time someone submits one of the Page's instant forms (TZN / MDA).
-// The lead itself reaches HubSpot through the HubSpot "Meta Ads" app; this only pings the
-// Telegram group so the team can call right away.
+// Meta only sends ids, so the lead's details come from one of two places:
+//   - META_PAGE_TOKEN set: straight from Meta (every answer, campaign, ad set, ad, platform).
+//     The contact is created/updated in HubSpot (Hot Lead) with a note holding all of it.
+//   - otherwise: the HubSpot "Meta Ads" app syncs the lead into HubSpot; we wait for that
+//     contact (up to ~2 min) and use every filled-in property it has.
+// Then the whole lead is posted to the Telegram group. Meta gets its 200 right away; the work
+// continues in the background (waitUntil).
 //
 //   GET  Meta's subscription handshake (hub.mode / hub.verify_token / hub.challenge)
-//   POST The leadgen notification. Meta only sends ids (lead, form, ad), so:
-//        - with META_PAGE_TOKEN set, the lead's answers (name, phone, email...) are fetched
-//          from the Graph API and included in the message
-//        - without it, the message says which form/ad got a lead and links to HubSpot
+//   POST The leadgen notification
 //
 // Env vars (Vercel → Project → Settings → Environment Variables):
 //   TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID   Same as api/contact.ts
-//   HUBSPOT_PORTAL_ID                       Optional, for the "open in HubSpot" link
+//   HUBSPOT_ACCESS_TOKEN / HUBSPOT_PORTAL_ID Same as api/contact.ts
 //   META_PAGE_TOKEN    Optional. Page access token of "AG Casillas bienes raíces" with
-//                      leads_retrieval, to include the lead's answers in the message
+//                      leads_retrieval, to read the lead from Meta directly
 //   META_APP_SECRET    Optional. App secret of the webhook app; when set, requests without a
 //                      valid X-Hub-Signature-256 are rejected
 //   META_WEBHOOK_VERIFY_TOKEN  Optional. Overrides the handshake string below
 
 import { createHmac, timingSafeEqual } from 'node:crypto'
+import { waitUntil } from '@vercel/functions'
 
 const META_GRAPH = 'https://graph.facebook.com/v23.0'
 const PAGE_ID = '1391612454043679'
@@ -161,40 +164,264 @@ const meridaTime = (iso?: string | number) => {
   return d.toLocaleString('es-MX', { timeZone: 'America/Merida', dateStyle: 'medium', timeStyle: 'short' })
 }
 
-async function notifyTelegram(value: LeadgenValue, details?: LeadDetails) {
+// ── HubSpot ────────────────────────────────────────────────────────────────────────────
+
+const HUBSPOT = 'https://api.hubapi.com'
+const STAGE_LABEL = 'hot lead'
+
+interface HubContact {
+  id: string
+  properties: Record<string, string | null>
+}
+
+async function hs<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(`${HUBSPOT}${path}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${process.env.HUBSPOT_ACCESS_TOKEN}`,
+      'Content-Type': 'application/json',
+      ...init.headers,
+    },
+  })
+  if (!res.ok) throw new Error(`HubSpot ${path}: ${res.status} ${await res.text()}`)
+  return res.json() as Promise<T>
+}
+
+// Shown first, in this order, when present
+const MAIN_PROPS: Record<string, string> = {
+  firstname: 'Nombre',
+  lastname: 'Apellido',
+  email: 'Email',
+  phone: 'Teléfono',
+  mobilephone: 'Celular',
+  city: 'Ciudad',
+  state: 'Estado',
+  country: 'País',
+  zip: 'C.P.',
+  company: 'Empresa',
+  jobtitle: 'Puesto',
+  message: 'Mensaje',
+  recent_conversion_event_name: 'Formulario',
+  first_conversion_event_name: 'Primer formulario',
+  hs_analytics_source: 'Fuente',
+  hs_analytics_source_data_1: 'Fuente (detalle 1)',
+  hs_analytics_source_data_2: 'Fuente (detalle 2)',
+  hs_latest_source: 'Última fuente',
+  hs_latest_source_data_1: 'Última fuente (detalle 1)',
+  hs_latest_source_data_2: 'Última fuente (detalle 2)',
+  utm_source: 'utm_source',
+  utm_medium: 'utm_medium',
+  utm_campaign: 'utm_campaign',
+  utm_term: 'utm_term',
+  utm_content: 'utm_content',
+  lifecyclestage: 'Etapa',
+  hs_lead_status: 'Estado del lead',
+  createdate: 'Creado',
+}
+// Already in the header of the message, or HubSpot bookkeeping
+const SKIP_PROPS = new Set([
+  'firstname', 'lastname', 'email', 'phone', 'mobilephone', 'createdate', 'lastmodifieddate',
+  'hs_object_id', 'lifecyclestage', 'hs_lead_status',
+])
+
+/** Custom properties of the portal (form answers mapped by the Meta sync land in these) */
+async function customProps(): Promise<Record<string, string>> {
+  try {
+    const res = await hs<{ results: { name: string; label: string; hubspotDefined?: boolean; hidden?: boolean }[] }>(
+      '/crm/v3/properties/contacts',
+    )
+    const out: Record<string, string> = {}
+    for (const p of res.results) if (!p.hubspotDefined && !p.hidden) out[p.name] = p.label
+    return out
+  } catch (err) {
+    console.error('HubSpot properties not readable', err)
+    return {}
+  }
+}
+
+async function readContact(id: string, labels: Record<string, string>): Promise<HubContact> {
+  const res = await hs<{ results: HubContact[] }>('/crm/v3/objects/contacts/batch/read', {
+    method: 'POST',
+    body: JSON.stringify({ inputs: [{ id }], properties: Object.keys(labels) }),
+  })
+  return res.results[0] ?? { id, properties: {} }
+}
+
+async function hotLeadStage() {
+  const pipeline = await hs<{ stages: { id: string; label: string }[] }>(
+    '/crm/v3/pipelines/contacts/contacts-lifecycle-pipeline',
+  )
+  return pipeline.stages.find((st) => st.label.trim().toLowerCase() === STAGE_LABEL)?.id
+}
+
+async function findByEmail(email: string) {
+  const res = await hs<{ results: HubContact[] }>('/crm/v3/objects/contacts/search', {
+    method: 'POST',
+    body: JSON.stringify({
+      filterGroups: [{ filters: [{ propertyName: 'email', operator: 'EQ', value: email }] }],
+      properties: ['lifecyclestage'],
+      limit: 1,
+    }),
+  })
+  return res.results[0]
+}
+
+/** Meta answers → HubSpot contact (Hot Lead) + a note with everything. Returns the contact id. */
+async function saveToHubSpot(value: LeadgenValue, d: LeadDetails, formLabel: string) {
+  const f = d.fields
+  const email = pick(f, EMAIL_KEYS).toLowerCase()
+  if (!email) return undefined
+  const full = pick(f, NAME_KEYS)
+  const parts = full.split(/\s+/)
+  const firstname = pick(f, FIRST_KEYS) || parts[0] || ''
+  const lastname = pick(f, LAST_KEYS) || parts.slice(1).join(' ')
+  const phone = pick(f, PHONE_KEYS)
+
+  const properties: Record<string, string> = { email }
+  if (firstname) properties.firstname = firstname
+  if (lastname) properties.lastname = lastname
+  if (phone) properties.phone = phone
+
+  // The HubSpot Meta app may create the same contact at the same moment: retry once on conflict
+  let contactId: string | undefined
+  for (let attempt = 0; attempt < 2 && !contactId; attempt++) {
+    const existing = await findByEmail(email)
+    if (!existing?.properties.lifecyclestage) {
+      const stage = await hotLeadStage().catch(() => undefined)
+      if (stage) properties.lifecyclestage = stage
+    }
+    try {
+      contactId = existing
+        ? (await hs<{ id: string }>(`/crm/v3/objects/contacts/${existing.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ properties }),
+          })).id
+        : (await hs<{ id: string }>('/crm/v3/objects/contacts', {
+            method: 'POST',
+            body: JSON.stringify({ properties }),
+          })).id
+    } catch (err) {
+      if (attempt === 1 || !String(err).includes('409')) throw err
+    }
+  }
+  if (!contactId) return undefined
+
+  const platform = d.platform ? PLATFORMS[d.platform] ?? d.platform : ''
+  const noteLines = [
+    `Lead de formulario de Meta${d.isTest ? ' (prueba)' : ''}`,
+    `Formulario: ${formLabel}`,
+    '',
+    ...Object.entries(f).map(([k, v]) => `${labelOf(k)}: ${v}`),
+    '',
+    `${d.isOrganic ? 'Orgánico' : 'Anuncio'}${platform ? ` en ${platform}` : ''}`,
+    d.campaignName ? `Campaña: ${d.campaignName}` : '',
+    d.adsetName ? `Conjunto: ${d.adsetName}` : '',
+    d.adName ? `Anuncio: ${d.adName}` : '',
+    `Fecha: ${meridaTime(d.createdTime ?? value.created_time)}`,
+    value.leadgen_id ? `Lead ID (Meta): ${value.leadgen_id}` : '',
+  ].filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== ''))
+
+  await hs('/crm/v3/objects/notes', {
+    method: 'POST',
+    body: JSON.stringify({
+      properties: { hs_timestamp: new Date().toISOString(), hs_note_body: noteLines.join('\n') },
+      associations: [
+        { to: { id: contactId }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 202 }] },
+      ],
+    }),
+  }).catch((err) => console.error('HubSpot note not saved', err))
+
+  // Same ad fields the website leads carry, so both kinds of lead read the same in HubSpot
+  const utms: Record<string, string> = {
+    utm_source: d.platform === 'ig' ? 'instagram' : 'facebook',
+    utm_medium: d.isOrganic ? 'organic_lead_form' : 'paid_lead_form',
+  }
+  if (d.campaignName) utms.utm_campaign = d.campaignName.slice(0, 250)
+  if (d.adsetName) utms.utm_term = d.adsetName.slice(0, 250)
+  if (d.adName) utms.utm_content = d.adName.slice(0, 250)
+  await hs(`/crm/v3/objects/contacts/${contactId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ properties: utms }),
+  }).catch((err) => console.error('UTM properties not saved', err))
+
+  return contactId
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/** Without META_PAGE_TOKEN: wait for the HubSpot Meta app to sync this lead in */
+async function waitForSyncedContact(value: LeadgenValue): Promise<string | undefined> {
+  const since = ((value.created_time ?? Math.floor(Date.now() / 1000)) - 120) * 1000
+  const body = JSON.stringify({
+    filterGroups: [
+      { filters: [{ propertyName: 'recent_conversion_date', operator: 'GTE', value: String(since) }] },
+      {
+        filters: [
+          { propertyName: 'createdate', operator: 'GTE', value: String(since) },
+          { propertyName: 'hs_analytics_source', operator: 'EQ', value: 'PAID_SOCIAL' },
+        ],
+      },
+    ],
+    sorts: [{ propertyName: 'createdate', direction: 'DESCENDING' }],
+    properties: ['email'],
+    limit: 1,
+  })
+  for (let i = 0; i < 11; i++) {
+    await sleep(i === 0 ? 5_000 : 10_000)
+    try {
+      const res = await hs<{ results: HubContact[] }>('/crm/v3/objects/contacts/search', { method: 'POST', body })
+      if (res.results[0]) return res.results[0].id
+    } catch (err) {
+      console.error('HubSpot search failed', err)
+    }
+  }
+  return undefined
+}
+
+// ── Telegram ───────────────────────────────────────────────────────────────────────────
+
+async function notifyTelegram(
+  value: LeadgenValue,
+  details: LeadDetails | undefined,
+  contact: HubContact | undefined,
+  labels: Record<string, string>,
+) {
   const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: chatId, HUBSPOT_PORTAL_ID: portalId } =
     process.env
   if (!token || !chatId) {
     console.error('Telegram not configured; Meta lead not announced', value.leadgen_id)
     return
   }
-  const e = (v?: string) => escapeHtml(v?.trim() ?? '')
+  const e = (v?: string | null) => escapeHtml(v?.trim() ?? '')
+  const cp = contact?.properties ?? {}
 
   const formLabel =
     (value.form_id && FORMS[value.form_id]) ||
     details?.formName ||
+    cp.recent_conversion_event_name ||
     `${FALLBACK_FORM} · form ${value.form_id ?? '?'}`
+
+  const f = details?.fields ?? {}
+  const name =
+    pick(f, NAME_KEYS) ||
+    [pick(f, FIRST_KEYS), pick(f, LAST_KEYS)].filter(Boolean).join(' ') ||
+    [cp.firstname, cp.lastname].filter(Boolean).join(' ')
+  const email = pick(f, EMAIL_KEYS) || cp.email || ''
+  const phone = pick(f, PHONE_KEYS) || cp.phone || cp.mobilephone || ''
+  const digits = phone.replace(/\D/g, '')
+  const waNumber = digits.length === 10 ? `52${digits}` : digits
+
   const lines: string[] = [
     `🔥 <b>Nuevo Hot Lead · Formulario de Meta</b>${details?.isTest ? ' <i>(prueba)</i>' : ''}`,
     '',
+    `👤 <b>${e(name) || 'Sin nombre'}</b>`,
+    email ? `📧 ${e(email)}` : '',
+    phone ? `📱 ${e(phone)}` : '',
+    '',
+    `🏠 ${e(formLabel)}`,
   ]
 
-  let waNumber = ''
   if (details) {
-    const f = details.fields
-    const name = pick(f, NAME_KEYS) || [pick(f, FIRST_KEYS), pick(f, LAST_KEYS)].filter(Boolean).join(' ')
-    const email = pick(f, EMAIL_KEYS)
-    const phone = pick(f, PHONE_KEYS)
-    const digits = phone.replace(/\D/g, '')
-    waNumber = digits.length === 10 ? `52${digits}` : digits
-    lines.push(
-      `👤 <b>${e(name) || 'Sin nombre'}</b>`,
-      email ? `📧 ${e(email)}` : '',
-      phone ? `📱 ${e(phone)}` : '',
-      '',
-      `🏠 ${e(formLabel)}`,
-    )
-    // Every other answer on the form (custom questions included)
     for (const [k, v] of Object.entries(f)) {
       if (KNOWN.has(norm(k)) || !v.trim()) continue
       lines.push(`❓ ${e(labelOf(k))}\n   → <b>${e(v)}</b>`)
@@ -205,26 +432,40 @@ async function notifyTelegram(value: LeadgenValue, details?: LeadDetails) {
       details.campaignName ? `• Campaña: ${e(details.campaignName)}` : '',
       details.adsetName ? `• Conjunto: ${e(details.adsetName)}` : '',
       details.adName ? `• Anuncio: ${e(details.adName)}` : '',
-      '',
-      `🕒 ${e(meridaTime(details.createdTime ?? value.created_time))}`,
     )
+  } else if (contact) {
+    // Everything else HubSpot has on the contact: standard fields, then custom ones
+    // (that's where the Meta app puts mapped form answers)
+    const shown = new Set<string>()
+    const extra: string[] = []
+    for (const [k, label] of Object.entries(MAIN_PROPS)) {
+      if (SKIP_PROPS.has(k) || !cp[k]?.trim()) continue
+      shown.add(k)
+      extra.push(`• ${e(label)}: ${e(cp[k])}`)
+    }
+    for (const [k, label] of Object.entries(labels)) {
+      if (shown.has(k) || SKIP_PROPS.has(k) || MAIN_PROPS[k] || !cp[k]?.trim()) continue
+      extra.push(`❓ ${e(label)}\n   → <b>${e(cp[k])}</b>`)
+    }
+    if (extra.length) lines.push('', ...extra)
+    if (value.ad_id) lines.push(`• ID del anuncio: ${e(value.ad_id)}`)
   } else {
-    lines.push(
-      `🏠 ${e(formLabel)}`,
-      value.ad_id ? `📣 Anuncio ${e(value.ad_id)}` : '',
-      `🕒 ${e(meridaTime(value.created_time))}`,
-      '',
-      '<i>Nombre, teléfono y respuestas: en HubSpot en un par de minutos.</i>',
-    )
+    if (value.ad_id) lines.push(`📣 Anuncio ${e(value.ad_id)}`)
+    lines.push('', '<i>No se pudieron leer los datos todavía: revisa HubSpot → Anuncios → Leads.</i>')
   }
 
+  lines.push('', `🕒 ${e(meridaTime(details?.createdTime ?? value.created_time))}`)
+
   const links: string[] = []
-  if (waNumber) {
-    links.push(`<a href="https://wa.me/${waNumber}">WhatsApp</a>`, `<a href="tel:+${waNumber}">Llamar</a>`)
-  }
   if (portalId) {
-    links.push(`<a href="https://app.hubspot.com/contacts/${portalId}/objects/0-1/views/all/list">Abrir HubSpot</a>`)
+    links.push(
+      contact
+        ? `<a href="https://app.hubspot.com/contacts/${portalId}/record/0-1/${contact.id}">Abrir en HubSpot</a>`
+        : `<a href="https://app.hubspot.com/contacts/${portalId}/objects/0-1/views/all/list">Abrir HubSpot</a>`,
+    )
   }
+  if (waNumber) links.push(`<a href="https://wa.me/${waNumber}">WhatsApp</a>`, `<a href="tel:+${waNumber}">Llamar</a>`)
+  if (email) links.push(`<a href="mailto:${email}">Email</a>`)
 
   const text = lines
     .filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== ''))
@@ -243,6 +484,32 @@ async function notifyTelegram(value: LeadgenValue, details?: LeadDetails) {
     }),
   })
   if (!res.ok) throw new Error(`Telegram ${res.status} ${await res.text()}`)
+}
+
+// ── Webhook ────────────────────────────────────────────────────────────────────────────
+
+async function processLead(value: LeadgenValue) {
+  const pageToken = process.env.META_PAGE_TOKEN
+  const details = pageToken ? await fetchLead(value.leadgen_id!, pageToken) : undefined
+  const formLabel =
+    (value.form_id && FORMS[value.form_id]) || details?.formName || `${FALLBACK_FORM} · form ${value.form_id ?? '?'}`
+
+  let contact: HubContact | undefined
+  let labels: Record<string, string> = {}
+  if (process.env.HUBSPOT_ACCESS_TOKEN) {
+    try {
+      const contactId = details
+        ? await saveToHubSpot(value, details, formLabel)
+        : await waitForSyncedContact(value)
+      if (contactId) {
+        labels = { ...MAIN_PROPS, ...(await customProps()) }
+        contact = await readContact(contactId, labels)
+      }
+    } catch (err) {
+      console.error('Meta lead → HubSpot failed', value.leadgen_id, err)
+    }
+  }
+  await notifyTelegram(value, details, contact, labels)
 }
 
 export async function POST(request: Request) {
@@ -271,17 +538,13 @@ export async function POST(request: Request) {
     }
   }
 
-  const pageToken = process.env.META_PAGE_TOKEN
-  // Always answer 200: Meta retries (and eventually disables the webhook) on errors
-  await Promise.all(
-    leads.map(async (value) => {
-      try {
-        const details = pageToken ? await fetchLead(value.leadgen_id!, pageToken) : undefined
-        await notifyTelegram(value, details)
-      } catch (err) {
-        console.error('Meta lead → Telegram failed', value.leadgen_id, err)
-      }
-    }),
+  // Answer Meta right away (it retries slow webhooks); finish HubSpot + Telegram in the background
+  waitUntil(
+    Promise.all(
+      leads.map((value) =>
+        processLead(value).catch((err) => console.error('Meta lead processing failed', value.leadgen_id, err)),
+      ),
+    ),
   )
   return new Response('OK')
 }
