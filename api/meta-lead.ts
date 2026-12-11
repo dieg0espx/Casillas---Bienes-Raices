@@ -25,8 +25,12 @@ const PAGE_ID = '1391612454043679'
 // Not a secret: only proves to Meta, once, that this URL belongs to whoever set up the webhook
 const DEFAULT_VERIFY_TOKEN = 'agcasillas-leadgen-2026'
 
-// Instant forms by id → label. Unknown forms still notify, with their id.
-const FORMS: Record<string, string> = {}
+// Instant forms by id → label. Only two forms are live, so anything else is labelled MDA
+// (with its id) unless META_PAGE_TOKEN is set, in which case the real form name is fetched.
+const FORMS: Record<string, string> = {
+  '1034812508964097': 'TZN · Temozón Norte (Formulario Visita)',
+}
+const FALLBACK_FORM = 'MDA · Montes de Amé (Formulario Visita v2)'
 
 interface LeadgenValue {
   leadgen_id?: string
@@ -125,7 +129,9 @@ async function notifyTelegram(value: LeadgenValue, details?: LeadDetails) {
   }
 
   const formLabel =
-    (value.form_id && FORMS[value.form_id]) || details?.formName || `Formulario ${value.form_id ?? ''}`
+    (value.form_id && FORMS[value.form_id]) ||
+    details?.formName ||
+    `${FALLBACK_FORM} · form ${value.form_id ?? '?'}`
   const lines = [
     `🔥 <b>Nuevo lead de Meta</b>${details?.isTest ? ' <i>(prueba)</i>' : ''}`,
     `📝 ${escapeHtml(formLabel)}`,
