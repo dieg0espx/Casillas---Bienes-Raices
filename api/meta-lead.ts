@@ -45,7 +45,11 @@ interface LeadDetails {
   fields: Record<string, string>
   formName?: string
   adName?: string
+  adsetName?: string
   campaignName?: string
+  platform?: string
+  isOrganic?: boolean
+  createdTime?: string
   isTest?: boolean
 }
 
@@ -72,7 +76,7 @@ async function fetchLead(leadId: string, token: string): Promise<LeadDetails | u
   const url = new URL(`${META_GRAPH}/${leadId}`)
   url.searchParams.set(
     'fields',
-    'field_data,ad_name,campaign_name,is_organic,form_id,platform',
+    'field_data,created_time,ad_name,adset_name,campaign_name,form_id,platform,is_organic',
   )
   url.searchParams.set('access_token', token)
   const res = await fetch(url)
@@ -82,15 +86,19 @@ async function fetchLead(leadId: string, token: string): Promise<LeadDetails | u
   }
   const data = (await res.json()) as {
     field_data?: { name: string; values?: string[] }[]
+    created_time?: string
     ad_name?: string
+    adset_name?: string
     campaign_name?: string
     form_id?: string
+    platform?: string
+    is_organic?: boolean
   }
   const fields: Record<string, string> = {}
   for (const f of data.field_data ?? []) fields[f.name] = (f.values ?? []).join(', ')
 
   let formName: string | undefined
-  if (data.form_id && !FORMS[data.form_id]) {
+  if (data.form_id) {
     const formRes = await fetch(
       `${META_GRAPH}/${data.form_id}?fields=name&access_token=${encodeURIComponent(token)}`,
     )
@@ -100,24 +108,57 @@ async function fetchLead(leadId: string, token: string): Promise<LeadDetails | u
     fields,
     formName,
     adName: data.ad_name,
+    adsetName: data.adset_name,
     campaignName: data.campaign_name,
+    platform: data.platform,
+    isOrganic: data.is_organic,
+    createdTime: data.created_time,
     // Leads from the Lead Ads Testing Tool have no ad
     isTest: !data.ad_name && !data.campaign_name,
   }
 }
 
-const pick = (fields: Record<string, string>, ...keys: string[]) => {
-  for (const k of keys) if (fields[k]?.trim()) return fields[k].trim()
+// Field keys vary with the form's language ("full_name" vs "nombre_completo")
+const norm = (k: string) =>
+  k
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+const NAME_KEYS = ['full_name', 'nombre_completo', 'nombre']
+const FIRST_KEYS = ['first_name', 'nombre_de_pila']
+const LAST_KEYS = ['last_name', 'apellido', 'apellidos']
+const EMAIL_KEYS = ['email', 'correo_electronico', 'correo']
+const PHONE_KEYS = ['phone_number', 'phone', 'numero_de_telefono', 'telefono']
+const KNOWN = new Set([...NAME_KEYS, ...FIRST_KEYS, ...LAST_KEYS, ...EMAIL_KEYS, ...PHONE_KEYS])
+
+const pick = (fields: Record<string, string>, keys: string[]) => {
+  for (const [k, v] of Object.entries(fields)) if (keys.includes(norm(k)) && v.trim()) return v.trim()
   return ''
 }
 
 const LABELS: Record<string, string> = {
-  full_name: 'Nombre',
-  first_name: 'Nombre',
-  last_name: 'Apellido',
-  email: 'Email',
-  phone_number: 'Teléfono',
   city: 'Ciudad',
+  ciudad: 'Ciudad',
+  state: 'Estado',
+  estado: 'Estado',
+  zip_code: 'C.P.',
+  codigo_postal: 'C.P.',
+  job_title: 'Puesto',
+  company_name: 'Empresa',
+}
+// Custom questions come through with the question itself as the key
+const labelOf = (k: string) => {
+  const l = LABELS[norm(k)]
+  if (l) return l
+  const text = k.replace(/_/g, ' ').trim()
+  return text.replace(/^([¿¡]?)(\p{L})/u, (_, p: string, c: string) => p + c.toUpperCase())
+}
+
+const PLATFORMS: Record<string, string> = { fb: 'Facebook', ig: 'Instagram', msg: 'Messenger', wa: 'WhatsApp' }
+
+const meridaTime = (iso?: string | number) => {
+  const d = iso === undefined ? new Date() : typeof iso === 'number' ? new Date(iso * 1000) : new Date(iso)
+  return d.toLocaleString('es-MX', { timeZone: 'America/Merida', dateStyle: 'medium', timeStyle: 'short' })
 }
 
 async function notifyTelegram(value: LeadgenValue, details?: LeadDetails) {
@@ -127,56 +168,76 @@ async function notifyTelegram(value: LeadgenValue, details?: LeadDetails) {
     console.error('Telegram not configured; Meta lead not announced', value.leadgen_id)
     return
   }
+  const e = (v?: string) => escapeHtml(v?.trim() ?? '')
 
   const formLabel =
     (value.form_id && FORMS[value.form_id]) ||
     details?.formName ||
     `${FALLBACK_FORM} · form ${value.form_id ?? '?'}`
-  const lines = [
-    `🔥 <b>Nuevo lead de Meta</b>${details?.isTest ? ' <i>(prueba)</i>' : ''}`,
-    `📝 ${escapeHtml(formLabel)}`,
+  const lines: string[] = [
+    `🔥 <b>Nuevo Hot Lead · Formulario de Meta</b>${details?.isTest ? ' <i>(prueba)</i>' : ''}`,
+    '',
   ]
 
+  let waNumber = ''
   if (details) {
     const f = details.fields
-    const name =
-      pick(f, 'full_name') || [pick(f, 'first_name'), pick(f, 'last_name')].filter(Boolean).join(' ')
-    const email = pick(f, 'email')
-    const phone = pick(f, 'phone_number', 'phone')
-    if (name) lines.push(`<b>${escapeHtml(name)}</b>`)
-    if (email) lines.push(`📧 ${escapeHtml(email)}`)
-    if (phone) lines.push(`📱 ${escapeHtml(phone)}`)
-    // Custom questions (anything not already shown)
-    const shown = new Set(['full_name', 'first_name', 'last_name', 'email', 'phone_number', 'phone'])
+    const name = pick(f, NAME_KEYS) || [pick(f, FIRST_KEYS), pick(f, LAST_KEYS)].filter(Boolean).join(' ')
+    const email = pick(f, EMAIL_KEYS)
+    const phone = pick(f, PHONE_KEYS)
+    const digits = phone.replace(/\D/g, '')
+    waNumber = digits.length === 10 ? `52${digits}` : digits
+    lines.push(
+      `👤 <b>${e(name) || 'Sin nombre'}</b>`,
+      email ? `📧 ${e(email)}` : '',
+      phone ? `📱 ${e(phone)}` : '',
+      '',
+      `🏠 ${e(formLabel)}`,
+    )
+    // Every other answer on the form (custom questions included)
     for (const [k, v] of Object.entries(f)) {
-      if (shown.has(k) || !v.trim()) continue
-      lines.push(`• ${escapeHtml(LABELS[k] ?? k.replace(/_/g, ' '))}: ${escapeHtml(v)}`)
+      if (KNOWN.has(norm(k)) || !v.trim()) continue
+      lines.push(`❓ ${e(labelOf(k))}\n   → <b>${e(v)}</b>`)
     }
-    if (details.campaignName || details.adName) {
-      lines.push(`📊 ${escapeHtml([details.campaignName, details.adName].filter(Boolean).join(' · '))}`)
-    }
+    lines.push(
+      '',
+      `📣 ${details.isOrganic ? 'Orgánico' : 'Anuncio'}${details.platform ? ` en ${e(PLATFORMS[details.platform] ?? details.platform)}` : ''}`,
+      details.campaignName ? `• Campaña: ${e(details.campaignName)}` : '',
+      details.adsetName ? `• Conjunto: ${e(details.adsetName)}` : '',
+      details.adName ? `• Anuncio: ${e(details.adName)}` : '',
+      '',
+      `🕒 ${e(meridaTime(details.createdTime ?? value.created_time))}`,
+    )
   } else {
-    if (value.ad_id) lines.push(`📊 Anuncio ${escapeHtml(value.ad_id)}`)
-    lines.push('', '<i>Los datos del contacto llegan a HubSpot en un par de minutos.</i>')
+    lines.push(
+      `🏠 ${e(formLabel)}`,
+      value.ad_id ? `📣 Anuncio ${e(value.ad_id)}` : '',
+      `🕒 ${e(meridaTime(value.created_time))}`,
+      '',
+      '<i>Nombre, teléfono y respuestas: en HubSpot en un par de minutos.</i>',
+    )
   }
 
   const links: string[] = []
-  if (details) {
-    const digits = pick(details.fields, 'phone_number', 'phone').replace(/\D/g, '')
-    const wa = digits.length === 10 ? `52${digits}` : digits
-    if (wa) links.push(`<a href="https://wa.me/${wa}">WhatsApp</a>`)
+  if (waNumber) {
+    links.push(`<a href="https://wa.me/${waNumber}">WhatsApp</a>`, `<a href="tel:+${waNumber}">Llamar</a>`)
   }
   if (portalId) {
     links.push(`<a href="https://app.hubspot.com/contacts/${portalId}/objects/0-1/views/all/list">Abrir HubSpot</a>`)
   }
-  if (links.length) lines.push('', links.join(' · '))
+
+  const text = lines
+    .filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== ''))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
 
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       chat_id: chatId,
-      text: lines.join('\n'),
+      text: links.length ? `${text}\n\n${links.join(' · ')}` : text,
       parse_mode: 'HTML',
       disable_web_page_preview: true,
     }),

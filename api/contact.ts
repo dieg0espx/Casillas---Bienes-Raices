@@ -48,6 +48,14 @@ interface Payload {
   event_id?: string
   fbp?: string
   fbc?: string
+  referrer?: string
+  idioma?: string
+}
+
+/** Extra context for the Telegram alert, read from the request */
+interface LeadContext {
+  request?: Request
+  isReturning?: boolean
 }
 
 const UTM_FIELDS = [
@@ -152,8 +160,68 @@ async function submitForm(body: Payload, firstname: string, lastname: string) {
 const escapeHtml = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
+// Rough device label from the user agent, for the alert only
+function deviceOf(ua: string) {
+  if (!ua) return ''
+  const os = /iPhone|iPad/.test(ua)
+    ? 'iPhone/iPad'
+    : /Android/.test(ua)
+      ? 'Android'
+      : /Mac OS X/.test(ua)
+        ? 'Mac'
+        : /Windows/.test(ua)
+          ? 'Windows'
+          : ''
+  const app = /Instagram/.test(ua)
+    ? 'app de Instagram'
+    : /FBAN|FBAV|FB_IAB/.test(ua)
+      ? 'app de Facebook'
+      : /WhatsApp/.test(ua)
+        ? 'WhatsApp'
+        : /CriOS|Chrome/.test(ua)
+          ? 'Chrome'
+          : /Safari/.test(ua)
+            ? 'Safari'
+            : ''
+  return [os, app].filter(Boolean).join(' · ')
+}
+
+// Vercel adds the visitor's approximate location (from the IP) as headers
+function locationOf(request?: Request) {
+  if (!request) return ''
+  const h = request.headers
+  const dec = (v: string | null) => {
+    try {
+      return v ? decodeURIComponent(v) : ''
+    } catch {
+      return v ?? ''
+    }
+  }
+  return [dec(h.get('x-vercel-ip-city')), h.get('x-vercel-ip-country-region'), h.get('x-vercel-ip-country')]
+    .filter(Boolean)
+    .join(', ')
+}
+
+const meridaTime = () =>
+  new Date().toLocaleString('es-MX', {
+    timeZone: 'America/Merida',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  })
+
+/** Short path of a URL (no domain), keeping the query so the ad params are visible */
+const shortUrl = (u?: string) => {
+  if (!u) return ''
+  try {
+    const url = new URL(u)
+    return url.pathname + (url.search.length > 1 ? url.search : '')
+  } catch {
+    return u
+  }
+}
+
 // contactId is undefined when HubSpot failed, so the lead still reaches the group
-async function notifyTelegram(body: Payload, email: string, contactId?: string) {
+async function notifyTelegram(body: Payload, email: string, contactId?: string, ctx: LeadContext = {}) {
   const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: chatId, HUBSPOT_PORTAL_ID: portalId } =
     process.env
   if (!token || !chatId) return
@@ -162,35 +230,65 @@ async function notifyTelegram(body: Payload, email: string, contactId?: string) 
   const digits = phone?.replace(/\D/g, '') ?? ''
   // Local 10-digit numbers are Mexican; prefix the country code for WhatsApp
   const waNumber = digits.length === 10 ? `52${digits}` : digits
+  const e = (v?: string) => escapeHtml(v?.trim() ?? '')
+
+  const fromMetaAd = Boolean(body.fbclid) || /facebook|instagram|meta|fb|ig/i.test(body.utm_source ?? '')
+  const source = fromMetaAd ? 'Anuncio de Meta' : body.utm_source ? body.utm_source : body.referrer ? 'Referido' : 'Directo / orgánico'
+  const ua = ctx.request?.headers.get('user-agent') ?? ''
+  const device = deviceOf(ua)
+  const location = locationOf(ctx.request)
 
   const lines = [
-    '🔥 <b>Nuevo Hot Lead</b>',
-    contactId ? '' : '⚠️ <i>No se guardó en HubSpot, captúralo manualmente</i>\n',
-    `<b>${escapeHtml(body.nombre?.trim() ?? '')}</b>`,
-    `📧 ${escapeHtml(email)}`,
-    phone ? `📱 ${escapeHtml(phone)}` : '',
-    `📍 ${escapeHtml(body.origen?.trim() || 'Sitio web')}`,
-    body.propiedad?.trim() ? `🏠 ${escapeHtml(body.propiedad.trim())}` : '',
-    body.utm_source || body.utm_campaign
-      ? `📊 ${escapeHtml([body.utm_source, body.utm_campaign, body.utm_term, body.utm_content].filter(Boolean).join(' · '))}`
+    `🔥 <b>Nuevo Hot Lead · Sitio web</b>${ctx.isReturning ? ' <i>(contacto que ya existía)</i>' : ''}`,
+    contactId ? '' : '⚠️ <i>No se guardó en HubSpot, captúralo manualmente</i>',
+    '',
+    `👤 <b>${e(body.nombre)}</b>`,
+    `📧 ${e(email)}`,
+    phone ? `📱 ${e(phone)}` : '📱 <i>sin teléfono</i>',
+    '',
+    body.propiedad?.trim() ? `🏠 ${e(body.propiedad)}` : '',
+    `📍 Formulario: ${e(body.origen) || 'Sitio web'}`,
+    body.mensaje?.trim() ? `💬 ${e(body.mensaje)}` : '💬 <i>sin mensaje</i>',
+    '',
+    `📣 Fuente: ${e(source)}`,
+    body.utm_campaign ? `• Campaña: ${e(body.utm_campaign)}` : '',
+    body.utm_term ? `• Conjunto: ${e(body.utm_term)}` : '',
+    body.utm_content ? `• Anuncio: ${e(body.utm_content)}` : '',
+    body.utm_source || body.utm_medium
+      ? `• utm: ${e([body.utm_source, body.utm_medium].filter(Boolean).join(' / '))}`
       : '',
-    body.mensaje?.trim() ? `\n💬 ${escapeHtml(body.mensaje.trim())}` : '',
-  ].filter(Boolean)
+    body.fbclid ? '• Clic de anuncio Meta (fbclid) ✓' : '',
+    body.landing_page ? `• Entró por: ${e(shortUrl(body.landing_page))}` : '',
+    body.pageUri ? `• Envió desde: ${e(shortUrl(body.pageUri))}` : '',
+    body.referrer ? `• Referencia: ${e(body.referrer)}` : '',
+    '',
+    device ? `📲 ${e(device)}` : '',
+    location ? `🌎 ${e(location)}` : '',
+    body.idioma ? `🗣️ ${e(body.idioma)}` : '',
+    `🕒 ${e(meridaTime())}`,
+  ]
+  // Drop empty lines but keep single blank separators between blocks
+  const text = lines
+    .filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== ''))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
 
   const links = [
     portalId && contactId
       ? `<a href="https://app.hubspot.com/contacts/${portalId}/record/0-1/${contactId}">Abrir en HubSpot</a>`
       : '',
     waNumber ? `<a href="https://wa.me/${waNumber}">WhatsApp</a>` : '',
+    phone ? `<a href="tel:+${waNumber}">Llamar</a>` : '',
+    `<a href="mailto:${email}">Email</a>`,
   ].filter(Boolean)
-  if (links.length) lines.push('', links.join(' · '))
 
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       chat_id: chatId,
-      text: lines.join('\n'),
+      text: `${text}\n\n${links.join(' · ')}`,
       parse_mode: 'HTML',
       disable_web_page_preview: true,
     }),
@@ -338,7 +436,7 @@ export async function POST(request: Request) {
 
     // Not fatal: the lead is already saved in HubSpot
     await Promise.all([
-      notifyTelegram(body, email, contactId).catch((err) =>
+      notifyTelegram(body, email, contactId, { request, isReturning: Boolean(existing) }).catch((err) =>
         console.error('Telegram notification failed', err),
       ),
       sendMetaLead(body, email, firstname, lastname, request).catch((err) =>
@@ -349,7 +447,7 @@ export async function POST(request: Request) {
     return Response.json({ ok: true })
   } catch (err) {
     console.error(err)
-    await notifyTelegram(body, email).catch((tgErr) =>
+    await notifyTelegram(body, email, undefined, { request }).catch((tgErr) =>
       console.error('Telegram notification failed', tgErr),
     )
     return Response.json({ error: 'No pudimos enviar tu consulta' }, { status: 502 })

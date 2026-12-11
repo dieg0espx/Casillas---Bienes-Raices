@@ -32,6 +32,8 @@ export async function submitLead(lead: Lead) {
       ...getAttribution(),
       pageUri: window.location.href,
       pageName: document.title,
+      referrer: document.referrer || undefined,
+      idioma: navigator.language,
       hutk: cookie('hubspotutk'),
       event_id: eventId,
       fbp: cookie('_fbp'),
