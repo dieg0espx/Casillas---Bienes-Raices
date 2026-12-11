@@ -26,8 +26,14 @@ export async function submitLead(lead: Lead) {
   })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
 
-  // For GTM: trigger the Meta Pixel `Lead` event on this custom event
-  const w = window as unknown as { dataLayer?: unknown[] }
+  // Meta Pixel `Lead`: the landing-page ad sets optimize for this event
+  const w = window as unknown as {
+    dataLayer?: unknown[]
+    fbq?: (...args: unknown[]) => void
+  }
+  w.fbq?.('track', 'Lead', { content_name: lead.propiedad || lead.origen })
+
+  // For GTM: same moment as a custom event
   w.dataLayer = w.dataLayer || []
   w.dataLayer.push({ event: 'lead_submitted', lead_origen: lead.origen, lead_propiedad: lead.propiedad ?? '' })
 }
