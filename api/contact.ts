@@ -6,6 +6,8 @@
 //       landing_page). Create them in HubSpot first; if they're missing this step is skipped
 //       and logged, the lead is never lost over it.
 //   4. Posts the lead to a Telegram group (if TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID are set)
+//   5. Sends the Lead to Meta's Conversions API (if META_CAPI_TOKEN is set), with the same
+//      event_id as the browser Pixel event so Meta deduplicates them
 //
 // Env vars (Vercel → Project → Settings → Environment Variables):
 //   HUBSPOT_ACCESS_TOKEN  Private app token (pat-...). Scopes: crm.objects.contacts.read,
@@ -14,8 +16,16 @@
 //   HUBSPOT_FORM_ID       Optional. Form GUID, for the form submission
 //   TELEGRAM_BOT_TOKEN    Optional. Bot token from @BotFather
 //   TELEGRAM_CHAT_ID      Optional. Group chat id (negative number)
+//   META_CAPI_TOKEN       Optional. Conversions API access token, generated in Events Manager
+//                         → AG Casillas Pixel → Settings → Conversions API
+//   META_PIXEL_ID         Optional. Defaults to the AG Casillas Pixel
+//   META_TEST_EVENT_CODE  Optional. Events Manager → Test events code, only while testing
+
+import { createHash } from 'node:crypto'
 
 const API = 'https://api.hubapi.com'
+const META_GRAPH = 'https://graph.facebook.com/v23.0'
+const DEFAULT_PIXEL_ID = '1530542602519037'
 const STAGE_LABEL = 'hot lead'
 
 interface Payload {
@@ -35,6 +45,9 @@ interface Payload {
   utm_content?: string
   fbclid?: string
   landing_page?: string
+  event_id?: string
+  fbp?: string
+  fbc?: string
 }
 
 const UTM_FIELDS = [
@@ -185,6 +198,66 @@ async function notifyTelegram(body: Payload, email: string, contactId?: string) 
   if (!res.ok) throw new Error(`Telegram ${res.status} ${await res.text()}`)
 }
 
+const sha256 = (v: string) => createHash('sha256').update(v).digest('hex')
+
+/** Meta wants phones with country code and digits only; local 10-digit numbers are Mexican */
+function normalizePhone(phone?: string) {
+  const digits = phone?.replace(/\D/g, '') ?? ''
+  if (!digits) return undefined
+  return digits.length === 10 ? `52${digits}` : digits
+}
+
+// Server-side copy of the browser Pixel `Lead` (Conversions API). Reaches Meta even when the
+// visitor's browser blocks the Pixel; the shared event_id lets Meta drop the duplicate.
+async function sendMetaLead(
+  body: Payload,
+  email: string,
+  firstname: string,
+  lastname: string,
+  request: Request,
+) {
+  const token = process.env.META_CAPI_TOKEN
+  if (!token) return
+  const pixelId = process.env.META_PIXEL_ID || DEFAULT_PIXEL_ID
+
+  // _fbc cookie if the Pixel set one, otherwise build it from the stored ad click id
+  const fbc =
+    body.fbc || (body.fbclid ? `fb.1.${Date.now()}.${body.fbclid.trim()}` : undefined)
+  const phone = normalizePhone(body.telefono)
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+
+  const userData: Record<string, unknown> = {
+    em: [sha256(email)],
+    client_user_agent: request.headers.get('user-agent') ?? undefined,
+    client_ip_address: ip || undefined,
+    fbp: body.fbp || undefined,
+    fbc,
+  }
+  if (phone) userData.ph = [sha256(phone)]
+  if (firstname) userData.fn = [sha256(firstname.trim().toLowerCase())]
+  if (lastname) userData.ln = [sha256(lastname.trim().toLowerCase())]
+
+  const event = {
+    event_name: 'Lead',
+    event_time: Math.floor(Date.now() / 1000),
+    event_id: body.event_id || undefined,
+    action_source: 'website',
+    event_source_url: body.pageUri || undefined,
+    user_data: userData,
+    custom_data: { content_name: body.propiedad?.trim() || body.origen?.trim() || 'Sitio web' },
+  }
+
+  const res = await fetch(`${META_GRAPH}/${pixelId}/events?access_token=${encodeURIComponent(token)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      data: [event],
+      ...(process.env.META_TEST_EVENT_CODE ? { test_event_code: process.env.META_TEST_EVENT_CODE } : {}),
+    }),
+  })
+  if (!res.ok) throw new Error(`Meta CAPI ${res.status} ${await res.text()}`)
+}
+
 export async function POST(request: Request) {
   if (!process.env.HUBSPOT_ACCESS_TOKEN) {
     return Response.json({ error: 'HubSpot no está configurado' }, { status: 500 })
@@ -264,9 +337,14 @@ export async function POST(request: Request) {
     }
 
     // Not fatal: the lead is already saved in HubSpot
-    await notifyTelegram(body, email, contactId).catch((err) =>
-      console.error('Telegram notification failed', err),
-    )
+    await Promise.all([
+      notifyTelegram(body, email, contactId).catch((err) =>
+        console.error('Telegram notification failed', err),
+      ),
+      sendMetaLead(body, email, firstname, lastname, request).catch((err) =>
+        console.error('Meta Conversions API failed', err),
+      ),
+    ])
 
     return Response.json({ ok: true })
   } catch (err) {

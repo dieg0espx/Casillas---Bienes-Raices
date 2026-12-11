@@ -10,9 +10,20 @@ export interface Lead {
   origen: string
 }
 
+const cookie = (name: string) =>
+  document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`))?.[1]
+
+const newEventId = () =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+
 /** Sends a lead to HubSpot via /api/contact. Throws if it wasn't saved. */
 export async function submitLead(lead: Lead) {
-  const hutk = document.cookie.match(/(?:^|;\s*)hubspotutk=([^;]+)/)?.[1]
+  // Same id on the browser Pixel event and the server (Conversions API) event,
+  // so Meta counts the lead once
+  const eventId = newEventId()
+
   const res = await fetch('/api/contact', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -21,7 +32,10 @@ export async function submitLead(lead: Lead) {
       ...getAttribution(),
       pageUri: window.location.href,
       pageName: document.title,
-      hutk,
+      hutk: cookie('hubspotutk'),
+      event_id: eventId,
+      fbp: cookie('_fbp'),
+      fbc: cookie('_fbc'),
     }),
   })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -31,7 +45,7 @@ export async function submitLead(lead: Lead) {
     dataLayer?: unknown[]
     fbq?: (...args: unknown[]) => void
   }
-  w.fbq?.('track', 'Lead', { content_name: lead.propiedad || lead.origen })
+  w.fbq?.('track', 'Lead', { content_name: lead.propiedad || lead.origen }, { eventID: eventId })
 
   // For GTM: same moment as a custom event
   w.dataLayer = w.dataLayer || []
