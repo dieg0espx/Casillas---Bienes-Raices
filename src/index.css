@@ -2125,3 +2125,10 @@ a.contact-cards__item:hover { background: #1b1b1b; }
   color: var(--color-gold-start); margin-bottom: 0.35rem;
 }
 .page-header .about-bios p { font-size: 1rem; white-space: pre-line; }
+
+/* Aviso de privacidad */
+.privacy { max-width: 46rem; }
+.privacy h2 { font-size: 1.25rem; margin: 2rem 0 0.5rem; }
+.privacy h2:first-child { margin-top: 0; }
+.privacy p { color: var(--color-muted); line-height: 1.65; }
+.privacy a { color: inherit; text-decoration: underline; }

@@ -1,7 +1,10 @@
 // Vercel Function: receives the website contact form and pushes it into HubSpot.
 //   1. Submits to the HubSpot form (if HUBSPOT_PORTAL_ID + HUBSPOT_FORM_ID are set)
 //   2. Creates/updates the contact by email and puts it in the "Hot Lead" lifecycle stage
-//   3. Adds a note on the contact with the source (form/chat), property and message
+//   3. Adds a note on the contact with the source (form/chat), property, message and UTMs
+//   3b. Writes the UTMs to custom contact properties (utm_source … utm_content, fbclid,
+//       landing_page). Create them in HubSpot first; if they're missing this step is skipped
+//       and logged, the lead is never lost over it.
 //   4. Posts the lead to a Telegram group (if TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID are set)
 //
 // Env vars (Vercel → Project → Settings → Environment Variables):
@@ -25,6 +28,32 @@ interface Payload {
   pageUri?: string
   pageName?: string
   hutk?: string
+  utm_source?: string
+  utm_medium?: string
+  utm_campaign?: string
+  utm_term?: string
+  utm_content?: string
+  fbclid?: string
+  landing_page?: string
+}
+
+const UTM_FIELDS = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_term',
+  'utm_content',
+  'fbclid',
+  'landing_page',
+] as const
+
+function utmsOf(body: Payload) {
+  const out: Record<string, string> = {}
+  for (const key of UTM_FIELDS) {
+    const value = body[key]
+    if (typeof value === 'string' && value.trim()) out[key] = value.trim().slice(0, 250)
+  }
+  return out
 }
 
 interface Pipeline {
@@ -129,6 +158,9 @@ async function notifyTelegram(body: Payload, email: string, contactId?: string) 
     phone ? `📱 ${escapeHtml(phone)}` : '',
     `📍 ${escapeHtml(body.origen?.trim() || 'Sitio web')}`,
     body.propiedad?.trim() ? `🏠 ${escapeHtml(body.propiedad.trim())}` : '',
+    body.utm_source || body.utm_campaign
+      ? `📊 ${escapeHtml([body.utm_source, body.utm_campaign, body.utm_term, body.utm_content].filter(Boolean).join(' · '))}`
+      : '',
     body.mensaje?.trim() ? `\n💬 ${escapeHtml(body.mensaje.trim())}` : '',
   ].filter(Boolean)
 
@@ -201,6 +233,10 @@ export async function POST(request: Request) {
       body.propiedad?.trim() ? `Propiedad: ${body.propiedad.trim()}` : '',
       body.mensaje?.trim() ? `\n${body.mensaje.trim()}` : '',
     ].filter(Boolean)
+    const utms = utmsOf(body)
+    if (Object.keys(utms).length) {
+      lines.push('', ...Object.entries(utms).map(([k, v]) => `${k}: ${v}`))
+    }
 
     await hs('/crm/v3/objects/notes', {
       method: 'POST',
@@ -218,6 +254,14 @@ export async function POST(request: Request) {
         ],
       }),
     })
+
+    // Separate call so a missing custom property can't block the lead itself
+    if (Object.keys(utms).length) {
+      await hs(`/crm/v3/objects/contacts/${contactId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ properties: utms }),
+      }).catch((err) => console.error('UTM properties not saved', err))
+    }
 
     // Not fatal: the lead is already saved in HubSpot
     await notifyTelegram(body, email, contactId).catch((err) =>

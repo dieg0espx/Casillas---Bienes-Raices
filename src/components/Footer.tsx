@@ -41,7 +41,10 @@ export function Footer() {
         <span>
           © {new Date().getFullYear()} {agent.company}
         </span>
-        <span>Contrato PROFECO {agent.profecoContract}</span>
+        <span>
+          Contrato PROFECO {agent.profecoContract} ·{' '}
+          <Link to="/aviso-de-privacidad">Aviso de privacidad</Link>
+        </span>
       </div>
     </footer>
   )

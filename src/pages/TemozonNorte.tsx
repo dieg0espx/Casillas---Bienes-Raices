@@ -23,6 +23,9 @@ import { agent, getListingBySlug } from '../data/listings'
 import { CDN } from '../lib/media'
 
 const SLUG = 'departamento-temozon-norte-1-recamara'
+// The 2-bedroom unit this page advertises: leads and the listing link use it, so HubSpot
+// records the right property (SLUG above only supplies the shared photos and parking).
+const LEAD_SLUG = 'departamentos-en-venta-en-temozon-norte-entrga-inmediata'
 const media = `${CDN}/properties`
 const tour = `${CDN}/temozon-norte`
 const BEDROOMS = 2
@@ -300,7 +303,7 @@ export function TemozonNorte() {
               </li>
               <li>
                 <IconBuilding size={18} />{' '}
-                <Link to={`/propiedades/${SLUG}`}>Ver ficha en el sitio</Link>
+                <Link to={`/propiedades/${LEAD_SLUG}`}>Ver ficha en el sitio</Link>
               </li>
             </ul>
             <div className="lp-whatsapp">
@@ -328,7 +331,7 @@ export function TemozonNorte() {
               <span>Precio de venta</span>
               <strong>{price}</strong>
             </div>
-            <ContactForm defaultListingSlug={SLUG} compact />
+            <ContactForm defaultListingSlug={LEAD_SLUG} compact />
           </div>
         </div>
       </section>

@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { AvisoPrivacidad } from './pages/AvisoPrivacidad'
 import { Contacto } from './pages/Contacto'
 import { Home } from './pages/Home'
 import { MontesDeAme } from './pages/MontesDeAme'
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="temozon-norte" element={<TemozonNorte />} />
           <Route path="nosotros" element={<Nosotros />} />
           <Route path="contacto" element={<Contacto />} />
+          <Route path="aviso-de-privacidad" element={<AvisoPrivacidad />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
