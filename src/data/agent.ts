@@ -12,7 +12,7 @@ export const agent: Agent = {
   teamPhoto: `${CDN}/equipo-abril-guillermo.webp`,
   pincaliUrl: 'https://www.pincali.com/inmobiliarios/abrilcasillasbienesraicesmid',
   profecoContract: '3764-2025',
-  email: 'contacto@casillasbienesraices.com',
+  email: 'agcasillasbienesraices@gmail.com',
   team: [
     {
       name: 'Abril',
