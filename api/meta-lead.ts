@@ -28,10 +28,13 @@ const PAGE_ID = '1391612454043679'
 // Not a secret: only proves to Meta, once, that this URL belongs to whoever set up the webhook
 const DEFAULT_VERIFY_TOKEN = 'agcasillas-leadgen-2026'
 
-// Instant forms by id → label. Only two forms are live, so anything else is labelled MDA
-// (with its id) unless META_PAGE_TOKEN is set, in which case the real form name is fetched.
+// Instant forms by id → label. Any other form is labelled MDA (with its id) unless
+// META_PAGE_TOKEN is set, in which case the real form name is fetched.
 const FORMS: Record<string, string> = {
   '1034812508964097': 'TZN · Temozón Norte (Formulario Visita)',
+  '2471506690048212': 'MDA · Montes de Amé (Formulario Visita v2)',
+  // Funnel form made by MarketingAI (Cold / Warm / Hot campaigns)
+  '1531798858852098': 'Embudo · Visita gratis (Dic 2026)',
 }
 const FALLBACK_FORM = 'MDA · Montes de Amé (Formulario Visita v2)'
 
@@ -148,6 +151,8 @@ const LABELS: Record<string, string> = {
   codigo_postal: 'C.P.',
   job_title: 'Puesto',
   company_name: 'Empresa',
+  // MarketingAI's qualifying question ("¿Cuándo te gustaría comprar?") uses this key
+  qualify: '¿Cuándo te gustaría comprar?',
 }
 // Custom questions come through with the question itself as the key
 const labelOf = (k: string) => {
